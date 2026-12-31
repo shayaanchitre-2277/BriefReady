@@ -481,14 +481,15 @@ $('compare').onclick=()=>{
     const card=element('div','',diff)
     card.className='delta'
     const match=review(quote).find(i=>i.quote)
-    const same=items.find(i=>[i.quote,i.value].includes(quote) && !pending(i))
+    const existing=items.find(i=>[i.quote,i.value].includes(quote))
+    const same=existing && !pending(existing)
     element('small',same?'Already reviewed':match?.status==='Confirmed'?'Proposed change':'Needs clarification',card)
     element('strong',quote,card)
     if(same) continue
     const field=element('select','',card)
     field.setAttribute('aria-label','Category for '+quote)
     for(const name of Object.keys(prompts)) field.add(new Option(name,name))
-    field.value=match?.field || 'Features'
+    field.value=existing?.field || match?.field || 'Features'
     const target=element('select','',card)
     target.setAttribute('aria-label','Previous decision for '+quote)
     function refresh(){
@@ -501,6 +502,7 @@ $('compare').onclick=()=>{
     }
     field.onchange=refresh
     refresh()
+    if(existing) target.value=String(items.indexOf(existing))
     const decision=element('select','',card)
     decision.setAttribute('aria-label','Decision for '+quote)
     decision.add(new Option('Ask client first','Unclear'))
