@@ -1,4 +1,16 @@
 # BriefReady
+
+[Open the live Render app](https://briefready-innovators.onrender.com/) · [Local review fallback](https://shayaanchitre-2277.github.io/BriefReady/)
+
+Choose **Try example**. Compare the payment quotes, choose UPI for this demonstration, then check that three tasks and four questions remain. Use **Download PDF** to inspect the client handoff.
+
+Render may take a minute to wake up. For Gemini, use a fresh synthetic request and open **Optional AI review**. Free-tier quota can run out. Browser history is separate on each host.
+
+## How it works
+
+The browser runs review.js for local checks. The optional Node endpoint in server.js validates Gemini quotes against the input. The reviewer makes the final decisions in app.js. export.js builds the client document with pdfmake. Run npm test for offline checks.
+
+## Local setup
 Run npm ci with Node 22, then start the app using node server.js and open http://127.0.0.1:4188/. Run node test.js for regression checks.
 
 Optional Gemini review uses gemini-3.1-flash-lite. Store GEMINI_API_KEY in the private .env file and restart the server. Keep billing unlinked for free-tier testing. Free-tier data may be used for product improvement. Use only synthetic or public examples. Local review sends no requests. For Windows certificate chain errors use node --use-system-ca server.js on a supported Node release.
