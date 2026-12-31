@@ -71,3 +71,7 @@ assert.deepEqual(refusedList.map(i=>[i.quote,i.excluded]),[['No login, booking, 
 assert(review.removal('Remove the enquiry form.'))
 assert(!review.removal('Add an enquiry form.'))
 assert.deepEqual(review.unmatched('Build a website. Use recycled paper.',review('Build a website. Use recycled paper.')),['Use recycled paper'])
+const gapText='Build a website and use recycled paper. Budget Rs. 40,000, plus proofread every label.'
+assert.deepEqual(review.unmatched(gapText,review(gapText)),['use recycled paper','proofread every label'])
+assert.deepEqual(review.unmatched('Include a menu and an enquiry form.',review('Include a menu and an enquiry form.')),[])
+assert.deepEqual(review.unmatched('Build a website but keep our existing vendor.',[{field:'Deliverable',quote:'Build a website but keep our existing vendor.'}]),['keep our existing vendor'])

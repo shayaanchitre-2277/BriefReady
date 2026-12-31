@@ -334,10 +334,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 ---------------------------------------------------------------
 
-Browser bundle credits from the pdfmake source map. Licence texts from installed packages and npm distributions may cover newer versions than the bundled source.
-core-js
-Copyright (c) 2013–2025 Denis Pushkarev (zloirock.ru)
-Copyright (c) 2025–2026 CoreJS Company (core-js.io)
+pdfmake browser bundle | dependency notices
+Source: pdfmake.min.js.map, npm distributions and upstream source maps.
+Versions identify matching source or reference package releases. The upstream bundle lacks a complete build lock. For @foliojs-fork/fontkit and @foliojs-fork/linebreak the transpiled code does not fully match and the listed releases are reference versions.
+
+core-js 3.19.0
+Copyright (c) 2014-2021 Denis Pushkarev
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -358,7 +360,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 
-crypto-js
+crypto-js 4.2.0
 # License
 
 [The MIT License (MIT)](http://opensource.org/licenses/MIT)
@@ -385,7 +387,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 
-pako
+pako 1.0.11
 (The MIT License)
 
 Copyright (C) 2014-2017 by Vitaly Puzrin and Andrei Tuputcyn
@@ -409,7 +411,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 
-tiny-inflate
+tiny-inflate 1.0.3
 MIT License
 
 Copyright (c) 2015-present Devon Govett
@@ -433,7 +435,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-object-is
+object-is 1.1.6
 The MIT License (MIT)
 
 Copyright (c) 2014 Jordan Harband
@@ -456,7 +458,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
-is-callable
+is-callable 1.2.7
 The MIT License (MIT)
 
 Copyright (c) 2015 Jordan Harband
@@ -481,7 +483,7 @@ SOFTWARE.
 
 
 
-math-intrinsics
+math-intrinsics 1.1.0
 MIT License
 
 Copyright (c) 2024 ECMAScript Shims
@@ -505,7 +507,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-function-bind
+function-bind 1.1.2
 Copyright (c) 2013 Raynos.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -528,7 +530,7 @@ THE SOFTWARE.
 
 
 
-@foliojs-fork/linebreak
+@foliojs-fork/linebreak 1.1.2
 MIT License
 
 Copyright (c) 2014-present Devon Govett
@@ -552,7 +554,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-browserify-zlib
+browserify-zlib 0.2.0
 The MIT License (MIT)
 
 Copyright (c) 2014-2015 Devon Govett <devongovett@gmail.com>
@@ -625,9 +627,28 @@ IN THE SOFTWARE.
 """
 
 
-brotli (MIT, Devon Govett)
+brotli 1.3.3
+Copyright Devon Govett
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
 
-is-nan
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+Brotli decoder: Copyright 2013 Google Inc. All Rights Reserved. Apache License 2.0 reproduced above.
+
+is-nan 1.3.2
 The MIT License (MIT)
 
 Copyright (c) 2014 Jordan Harband
@@ -650,7 +671,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
-util
+util 0.12.5
 Copyright Joyent, Inc. and other Node contributors. All rights reserved.
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to
@@ -671,7 +692,7 @@ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
 IN THE SOFTWARE.
 
 
-regexp.prototype.flags
+regexp.prototype.flags 1.5.4
 The MIT License (MIT)
 
 Copyright (C) 2014 Jordan Harband
@@ -696,7 +717,7 @@ THE SOFTWARE.
 
 
 
-@foliojs-fork/restructure
+@foliojs-fork/restructure 2.0.2
 MIT License
 
 Copyright (c) 2015-present Devon Govett
@@ -720,7 +741,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-stream-browserify
+stream-browserify 3.0.0
 MIT License
 
 Copyright (c) James Halliday
@@ -743,7 +764,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
-process
+process 0.11.10
 (The MIT License)
 
 Copyright (c) 2013 Roman Shtylman <shtylman@gmail.com>
@@ -768,7 +789,7 @@ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
-call-bind-apply-helpers
+call-bind-apply-helpers 1.0.2
 MIT License
 
 Copyright (c) 2024 Jordan Harband
@@ -792,9 +813,27 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-@foliojs-fork/fontkit (MIT, Devon Govett)
+@foliojs-fork/fontkit 1.9.2
+Copyright Devon Govett
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
 
-available-typed-arrays
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+
+available-typed-arrays 1.0.7
 MIT License
 
 Copyright (c) 2020 Inspect JS
@@ -818,7 +857,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-possible-typed-array-names
+possible-typed-array-names 1.1.0
 MIT License
 
 Copyright (c) 2024 Jordan Harband
@@ -842,7 +881,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-iconv-lite
+iconv-lite 0.6.3
 Copyright (c) 2011 Alexander Shtuchkin
 
 Permission is hereby granted, free of charge, to any person obtaining
@@ -866,7 +905,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 
-safe-buffer
+safe-buffer 5.1.2
 The MIT License (MIT)
 
 Copyright (c) Feross Aboukhadijeh
@@ -890,7 +929,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 
-readable-stream
+readable-stream 3.6.2
 Node.js is licensed for use as follows:
 
 """
@@ -940,7 +979,7 @@ IN THE SOFTWARE.
 """
 
 
-has-symbols
+has-symbols 1.1.0
 MIT License
 
 Copyright (c) 2016 Jordan Harband
@@ -964,7 +1003,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-buffer
+buffer 6.0.3
 The MIT License (MIT)
 
 Copyright (c) Feross Aboukhadijeh, and other contributors.
@@ -988,7 +1027,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 
-es-errors
+es-errors 1.3.0
 MIT License
 
 Copyright (c) 2024 Jordan Harband
@@ -1012,7 +1051,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-file-saver
+file-saver 2.0.5
 The MIT License
 
 Copyright © 2016 [Eli Grey][1].
@@ -1026,7 +1065,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
   [1]: http://eligrey.com
 
 
-util-deprecate
+util-deprecate 1.0.2
 (The MIT License)
 
 Copyright (c) 2014 Nathan Rajlich <nathan@tootallnate.net>
@@ -1053,9 +1092,27 @@ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 OTHER DEALINGS IN THE SOFTWARE.
 
 
-dfa (MIT, Devon Govett)
+dfa 1.2.0
+Copyright Devon Govett
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
 
-has-property-descriptors
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+
+has-property-descriptors 1.0.2
 MIT License
 
 Copyright (c) 2022 Inspect JS
@@ -1079,7 +1136,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-call-bound
+call-bound 1.0.4
 MIT License
 
 Copyright (c) 2024 Jordan Harband
@@ -1103,7 +1160,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-unicode-properties
+unicode-properties 1.4.1
 Copyright 2018
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
@@ -1114,7 +1171,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 
 
-call-bind
+call-bind 1.0.8
 MIT License
 
 Copyright (c) 2020 Jordan Harband
@@ -1138,7 +1195,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-has-tostringtag
+has-tostringtag 1.0.2
 MIT License
 
 Copyright (c) 2021 Inspect JS
@@ -1162,7 +1219,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-get-intrinsic
+get-intrinsic 1.3.0
 MIT License
 
 Copyright (c) 2020 Jordan Harband
@@ -1186,7 +1243,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-base64-js
+base64-js 1.3.1
 The MIT License (MIT)
 
 Copyright (c) 2014 Jameson Little
@@ -1210,7 +1267,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 
-get-proto
+get-proto 1.0.1
 MIT License
 
 Copyright (c) 2025 Jordan Harband
@@ -1234,7 +1291,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-assert
+assert 2.1.0
 Copyright Joyent, Inc. and other Node contributors. All rights reserved.
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to
@@ -1255,7 +1312,7 @@ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
 IN THE SOFTWARE.
 
 
-object-keys
+object-keys 1.1.1
 The MIT License (MIT)
 
 Copyright (C) 2013 Jordan Harband
@@ -1278,7 +1335,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-object.assign
+object.assign 4.1.7
 The MIT License (MIT)
 
 Copyright (c) 2014 Jordan Harband
@@ -1301,7 +1358,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-jpeg-exif
+jpeg-exif 1.1.4
 The MIT License (MIT)
 
 Copyright (c) 2015 邵振华
@@ -1326,7 +1383,7 @@ SOFTWARE.
 
 
 
-clone
+clone 1.0.4
 Copyright © 2011-2015 Paul Vorbach <paul@vorba.ch>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of
@@ -1347,7 +1404,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
-string_decoder
+string_decoder 1.3.0
 Node.js is licensed for use as follows:
 
 """
@@ -1398,7 +1455,7 @@ IN THE SOFTWARE.
 
 
 
-which-typed-array
+which-typed-array 1.1.19
 The MIT License (MIT)
 
 Copyright (c) 2015 Jordan Harband
@@ -1423,7 +1480,7 @@ SOFTWARE.
 
 
 
-is-generator-function
+is-generator-function 1.1.0
 The MIT License (MIT)
 
 Copyright (c) 2014 Jordan Harband
@@ -1446,7 +1503,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
-deep-equal
+deep-equal 1.1.2
 MIT License
 
 Copyright (c) 2012, 2013, 2014 James Halliday <mail@substack.net>, 2009 Thomas Robinson <280north.com>
@@ -1470,7 +1527,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-is-typed-array
+is-typed-array 1.1.15
 The MIT License (MIT)
 
 Copyright (c) 2015 Jordan Harband
@@ -1495,7 +1552,7 @@ SOFTWARE.
 
 
 
-hasown
+hasown 2.0.2
 MIT License
 
 Copyright (c) Jordan Harband and contributors
@@ -1519,7 +1576,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-es-define-property
+es-define-property 1.0.1
 MIT License
 
 Copyright (c) 2024 Jordan Harband
@@ -1543,7 +1600,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-safe-regex-test
+safe-regex-test 1.1.0
 MIT License
 
 Copyright (c) 2022 Jordan Harband
@@ -1567,7 +1624,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-unicode-trie
+unicode-trie 2.0.0
 Copyright 2018
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
@@ -1578,7 +1635,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 
 
-functions-have-names
+functions-have-names 1.2.3
 MIT License
 
 Copyright (c) 2019 Jordan Harband
@@ -1602,65 +1659,51 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-sax
-# Blue Oak Model License
+sax 1.4.1
+The ISC License
 
-Version 1.0.0
+Copyright (c) 2010-2024 Isaac Z. Schlueter and Contributors
 
-## Purpose
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
 
-This license gives everyone as much permission to work with
-this software as possible, while protecting contributors
-from liability.
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR
+IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
-## Acceptance
+====
 
-In order to receive this license, you must agree to its
-rules.  The rules of this license are both obligations
-under that agreement and conditions to your license.
-You must not do anything with this software that triggers
-a rule that you cannot or will not follow.
+`String.fromCodePoint` by Mathias Bynens used according to terms of MIT
+License, as follows:
 
-## Copyright
+Copyright (c) 2010-2024 Mathias Bynens <https://mathiasbynens.be/>
 
-Each contributor licenses you to do everything with this
-software that would otherwise infringe that contributor's
-copyright in it.
+    Permission is hereby granted, free of charge, to any person obtaining
+    a copy of this software and associated documentation files (the
+    "Software"), to deal in the Software without restriction, including
+    without limitation the rights to use, copy, modify, merge, publish,
+    distribute, sublicense, and/or sell copies of the Software, and to
+    permit persons to whom the Software is furnished to do so, subject to
+    the following conditions:
 
-## Notices
+    The above copyright notice and this permission notice shall be
+    included in all copies or substantial portions of the Software.
 
-You must ensure that everyone who gets a copy of
-any part of this software from you, with or without
-changes, also gets the text of this license or a link to
-<https://blueoakcouncil.org/license/1.0.0>.
-
-## Excuse
-
-If anyone notifies you in writing that you have not
-complied with [Notices](#notices), you can keep your
-license by taking all practical steps to comply within 30
-days after the notice.  If you do not do so, your license
-ends immediately.
-
-## Patent
-
-Each contributor licenses you to do everything with this
-software that would otherwise infringe any patent claims
-they can license or become able to license.
-
-## Reliability
-
-No contributor can revoke this license.
-
-## No Liability
-
-***As far as the law allows, this software comes as is,
-without any warranty or condition, and no contributor
-will be liable to anyone for any damages related to this
-software or this license, under any kind of legal claim.***
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+    EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+    MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+    NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+    LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+    OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+    WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
-events
+events 3.3.0
 MIT
 
 Copyright Joyent, Inc. and other Node contributors.
@@ -1685,7 +1728,7 @@ OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
 USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
-is-arguments
+is-arguments 1.2.0
 The MIT License (MIT)
 
 Copyright (c) 2014 Jordan Harband
@@ -1708,7 +1751,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
-gopd
+gopd 1.2.0
 MIT License
 
 Copyright (c) 2022 Jordan Harband
@@ -1732,7 +1775,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-for-each
+for-each 0.3.5
 The MIT License (MIT)
 
 Copyright (c) 2012 Raynos.
@@ -1757,7 +1800,7 @@ SOFTWARE.
 
 
 
-is-date-object
+is-date-object 1.1.0
 The MIT License (MIT)
 
 Copyright (c) 2015 Jordan Harband
@@ -1782,7 +1825,7 @@ SOFTWARE.
 
 
 
-is-regex
+is-regex 1.2.1
 The MIT License (MIT)
 
 Copyright (c) 2014 Jordan Harband
@@ -1805,7 +1848,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
-expose-loader
+expose-loader 5.0.1
 Copyright JS Foundation and other contributors
 
 Permission is hereby granted, free of charge, to any person obtaining
@@ -1828,7 +1871,7 @@ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
-xmldoc
+xmldoc 2.0.1
 Copyright 2012 Nick Farina.
 All rights reserved.
 
@@ -1854,7 +1897,7 @@ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 OTHER DEALINGS IN THE SOFTWARE.
 
 
-es-object-atoms
+es-object-atoms 1.1.1
 MIT License
 
 Copyright (c) 2024 Jordan Harband
@@ -1878,7 +1921,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-define-properties
+define-properties 1.2.1
 The MIT License (MIT)
 
 Copyright (C) 2015 Jordan Harband
@@ -1901,7 +1944,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-png-js
+png-js 1.0.0
 MIT License
 
 Copyright (c) 2017 Devon Govett
@@ -1925,7 +1968,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-set-function-length
+set-function-length 1.2.2
 MIT License
 
 Copyright (c) Jordan Harband and contributors
@@ -1949,7 +1992,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-ieee754
+ieee754 1.2.1
 Copyright 2008 Fair Oaks Labs, Inc.
 
 Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
@@ -1963,7 +2006,7 @@ Redistribution and use in source and binary forms, with or without modification,
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
-define-data-property
+define-data-property 1.1.4
 MIT License
 
 Copyright (c) 2023 Jordan Harband
@@ -1987,7 +2030,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-dunder-proto
+dunder-proto 1.0.1
 MIT License
 
 Copyright (c) 2024 ECMAScript Shims
@@ -2011,7 +2054,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-inherits
+inherits 2.0.4
 The ISC License
 
 Copyright (c) Isaac Z. Schlueter
@@ -2030,7 +2073,7 @@ PERFORMANCE OF THIS SOFTWARE.
 
 
 
-@foliojs-fork/pdfkit
+@foliojs-fork/pdfkit 0.15.3
 MIT LICENSE
 Copyright (c) 2014 Devon Govett
 
@@ -2040,7 +2083,7 @@ The above copyright notice and this permission notice shall be included in all c
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-safer-buffer
+safer-buffer 2.1.2
 MIT License
 
 Copyright (c) 2018 Nikita Skovoroda <chalkerx@gmail.com>
@@ -2064,7 +2107,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-set-function-name
+set-function-name 2.0.2
 MIT License
 
 Copyright (c) Jordan Harband and contributors
@@ -2086,23 +2129,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
-
-MIT terms for brotli, dfa and @foliojs-fork/fontkit
-Copyright Devon Govett
-Permission is hereby granted, free of charge, to any person obtaining a copy of
-this software and associated documentation files (the "Software"), to deal in
-the Software without restriction, including without limitation the rights to
-use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software is furnished to do so,
-subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
-FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
-COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
-IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
-CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

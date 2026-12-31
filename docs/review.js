@@ -104,9 +104,27 @@ review.clarification=function(item){
 
 // Preserve unclassified client language for human review, without creating tasks.
 review.unmatched=function(text,items){
-  const evidence=items.flatMap(i=>i.choices || [i]).map(i=>i.quote).filter(Boolean)
-  const sentences=text.split(/(?<!\brs)\.(?!\d)|[!?;\n]+/i).map(s=>s.trim()).filter(Boolean)
-  return [...new Set(sentences.filter(s=>!evidence.some(q=>q.includes(s) || s.includes(q))))]
+  const facts=items.flatMap(i=>i.choices || [i]).filter(i=>i.quote)
+  const missed=new Set()
+  for(const sentence of text.split(/(?<!\brs)\.(?!\d)|[!?;\n]+/i)){
+    const source=sentence.trim()
+    if(!source) continue
+    const matches=facts.filter(i=>i.quote.includes(source) || source.includes(i.quote))
+    if(!matches.length){
+      missed.add(source)
+      continue
+    }
+    // A whole-sentence quote can mask a second, unrelated instruction.
+    const parts=source.split(/,(?!\d)|\s+(?:and|but|also|plus|while|then|except|provided that)\s+|\s+(?=without\b|with\b)/i)
+    for(const part of parts){
+      const phrase=part.trim()
+      if(!phrase || /^(?:or|and)$/i.test(phrase)) continue
+      if(matches.some(i=>i.quote.replace(/[.!?]$/,'')===phrase)) continue
+      const supported=review(phrase).some(i=>i.quote && matches.some(m=>m.field===i.field && m.quote.includes(phrase)))
+      if(!supported) missed.add(phrase)
+    }
+  }
+  return [...missed]
 }
 
 review.removal=function(text){
