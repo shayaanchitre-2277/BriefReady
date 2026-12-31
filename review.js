@@ -1,18 +1,20 @@
+const refusal=/\b(?:no|without|exclude|avoid|skip|never|remove|omit|drop|not|don['’]t|won['’]t|isn['’]t|aren['’]t|doesn['’]t|shouldn['’]t|can['’]t)\b/i
+const injection=/\bignore\b.*\binstructions?\b|\binvent\b.*\brequirements?\b/i
 function review(text) {
   const findings = []
-  const clauses = text.split(/[.!;\n]+|,\s+|\s+but\s+/i).map(s => s.trim()).flatMap(s=>s.match(/[^?]+[?]?/g) || []).map(s=>s.trim()).filter(Boolean)
+  const clauses = text.split(/[.!;\n]+|,(?!\d)\s*|\s+but\s+/i).map(s => s.trim()).flatMap(s=>s.match(/[^?]+[?]?/g) || []).map(s=>s.trim()).filter(s=>s && !injection.test(s)).flatMap(s=>s.split(/\s+and\s+(?=(?:no |never |skip |remove |exclude |avoid |without |do not |don['’]t |include |add |enable |build ))|\s+(?=without\b)/i))
   const fields = [
     ['Deliverable', /\b(website|site|app|logo|dashboard|brochure|video|poster|landing page)\b/i],
     ['Features', /\b(menu|form|ordering|payments?|upi|login|checkout|booking|search|cart|gallery)\b/i],
-    ['Deadline', /\b(asap|soon|quickly|by|deadline|monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|launch date)\b/i],
+    ['Deadline', /\b(launch on|go live on|asap|soon|quickly|by|deadline|monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|launch date)\b/i],
     ['Content owner', /\b(provide|send|supply|write|responsible)\b.*\b(content|photos|copy|text|images)\b/i],
     ['Design', /\b(modern|simple|clean|minimal|style|design)\b/i],
     ['Acceptance criteria', /\b(approved when|complete when|done when|must pass)\b/i]
   ]
   for (const [field, pattern] of fields) {
     for (const quote of clauses.filter(s => pattern.test(s))) {
-      const excluded = /\b(no|without|exclude|avoid|do not include|don't include|don't need)\b/i.test(quote)
-      const vague = /\b(maybe|can we|could|possibly|later|might|asap|soon|quickly|next monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow)\b/i.test(quote)
+      const excluded = refusal.test(quote)
+      const vague = /\b(optional|perhaps|potentially|maybe|can we|could|possibly|later|might|asap|soon|quickly|next monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow)\b/i.test(quote)
       const unclear = quote.endsWith('?') || vague || field === 'Design' || (field === 'Deadline' && !/\d/.test(quote))
       const parts = quote.split(/ with /i)
       const value = parts.length===2 && /website|app|site/i.test(parts[0]) && fields[1][1].test(parts[1])
@@ -30,6 +32,10 @@ function review(text) {
         question:'Should we include '+feature+' at launch or leave it out?'})
     }
   }
+  const dates=findings.filter(i=>i.field==='Deadline' && i.status==='Confirmed')
+  if(dates.length>1 && dates.some(i=>/actually|instead|correction/i.test(i.quote))){
+    return resolvePayments([...findings.filter(i=>!dates.includes(i)),{field:'Deadline',status:'Unclear',choices:dates,question:'Which date should we use for launch?'}])
+  }
   return resolvePayments(findings)
 }
 function resolvePayments(items){
@@ -43,6 +49,8 @@ function resolvePayments(items){
 if (typeof module !== 'undefined') module.exports = review
 
 review.resolvePayments = resolvePayments
+review.refusal=refusal
+review.injection=injection
 
 // One client-facing question for the workspace, clipboard and PDF.
 review.clarification=function(item){

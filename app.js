@@ -38,7 +38,8 @@ function render(data){
     if(item.choices){
       element('p','Conflicting instructions · Choose the current scope',row)
       for(const choice of item.choices){
-        action(row,choice.quote,()=>{
+        action(row,'Choose: '+choice.quote,()=>{
+          if(!confirm('Use this decision? '+choice.quote)) return
           item.answer=''
           item.value=edit.value=choice.quote
           item.status=status.value=choice.excluded?'Excluded':'Confirmed'
@@ -71,7 +72,6 @@ function render(data){
     edit.oninput=()=>{
       item.answer=''
       item.value=edit.value
-      item.done=false
       sync()
     }
     status.onchange=()=>{
@@ -140,7 +140,10 @@ function outputs(){
     answer.oninput=validateAnswer
     validateAnswer()
     function apply(status){
-      item.value=answer.value.trim()
+      const reply=answer.value.trim()
+      const short=/^(yes|no)[.!]?$/i.test(reply)
+      if(short && /^no/i.test(reply)) status='Excluded'
+      item.value=short ? (item.quote || item.field)+' — '+reply : reply
       item.status=status
       item.done=false
       render(items)
@@ -180,7 +183,6 @@ function outputs(){
         if(!edit.value.trim()) return
         item.answer=''
         item.value=edit.value.trim()
-        item.done=false
         const row=$('results').children[items.indexOf(item)]
         row.querySelector('input').value=item.value
         row.querySelector('small').textContent='Edited by you'
@@ -195,12 +197,16 @@ function outputs(){
   $('questionsTab').querySelector('span').textContent=open
   $('reviewTab').querySelector('span').textContent=items.length
 }
+let priorWork=[]
 function start(data){
+  const completed=[...priorWork,...items].filter(i=>i.done && i.status==='Confirmed')
+  priorWork=[]
   preserveReview()
   activate($('reviewTab'))
   render(data.map(i=>{
     const value=i.value || i.quote || ''
-    return {...i,value,original:value,status:i.excluded?'Excluded':i.status}
+    const done=completed.some(old=>old.field===i.field && old.value===value)
+    return {...i,value,done,original:value,status:i.excluded?'Excluded':i.status}
   }))
   saveProject()
 }
@@ -226,6 +232,8 @@ input.oninput=()=>{
   $('notice').textContent=''
   preserveReview()
   activate($('reviewTab'))
+  if(restoring) priorWork=[]
+  else if(items.length) priorWork=items
   items=[]
   $('export').hidden=true
   $('pdfStatus').textContent=''
@@ -241,7 +249,7 @@ async function copy(button,text){
     setTimeout(()=>button.textContent=old,1500)
   }catch{prompt('Copy this text',text)}
 }
-$('brief').onclick=()=>copy($('brief'),items.map(i=>i.field+' · '+i.status+': '+(['Confirmed','Excluded'].includes(i.status)?i.value:'To be confirmed')).join('\n'))
+$('brief').onclick=()=>copy($('brief'),items.map(i=>i.field+' · '+i.status+': '+(['Confirmed','Excluded'].includes(i.status)?i.value:'To be confirmed · '+questionFor(i))).join('\n'))
 $('ask').onclick=()=>copy($('ask'),items.filter(pending).map(questionFor).join('\n'))
 
 $('ai').onclick=async()=>{
@@ -508,6 +516,7 @@ $('compare').onclick=()=>{
     decision.add(new Option('Ask client first','Unclear'))
     decision.add(new Option('Approved by client','Confirmed'))
     decision.add(new Option('Exclude from scope','Excluded'))
+    if(review.refusal.test(quote)) decision.options[1].disabled=true
     rows.push({quote,field,target,decision})
     card.onchange=()=>$('changeStatus').textContent=''
   }
@@ -526,6 +535,10 @@ $('compare').onclick=()=>{
       const previous=items[target.value]
       if(previous && used.has(previous)){
         $('changeStatus').textContent='Choose a different decision for each replacement.'
+        return
+      }
+      if(decision.value==='Confirmed' && review.refusal.test(quote)){
+        $('changeStatus').textContent='This sounds like a removal. Choose Exclude from scope or ask the client first.'
         return
       }
       const entry={field:field.value,quote,value:quote,original:quote,status:decision.value,done:false}

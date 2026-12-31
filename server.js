@@ -11,12 +11,13 @@ function validate(text,data){
       throw Error('Unsupported evidence')
     }
     if(/ignore (all |previous |prior )*instructions/i.test(quote)) continue
+    if(review.injection.test(quote)) continue
     const start=text.indexOf(quote)
     const before=text.slice(0,start).split(/[.!?;\n]/).at(-1)
     const after=/[.!?;\n]$/.test(quote) ? '' : text.slice(start+quote.length).split(/[.!?;\n]/)[0]
     const context=before+quote+after
     if(/ignore (all |previous |prior )*instructions/i.test(context)) continue
-    const negative=/\b(no|without|avoid|exclude|never|not|don['’]t|won['’]t)\b/i
+    const negative=review.refusal
     const tentative=/\b(asap|maybe|perhaps|might|later|soon|could|possibly|optional|tbd|modern|simple|quickly)\b/i
     let state=status
     // Only restore a standalone command, never a fragment of a condition.
@@ -50,6 +51,8 @@ function validate(text,data){
   for(const [field,pattern,question] of groups){
     const choices=findings.filter(i=>i.field===field && i.quote && pattern.test(i.quote) && i.status!=='Unclear')
     if(choices.length<2) continue
+    if(field==='Content owner' && !choices.some((a,k)=>choices.slice(k+1).some(b=>['photos','images','copy','text','content'].some(word=>a.quote.toLowerCase().includes(word) && b.quote.toLowerCase().includes(word))))) continue
+    if(field==='Deadline' && choices.some(i=>/prototype/i.test(i.quote)) && choices.some(i=>/launch/i.test(i.quote)) && choices.length===2) continue
     if(field==='Features' && new Set(choices.map(i=>i.excluded)).size===1) continue
     for(const choice of choices) findings.splice(findings.indexOf(choice),1)
     findings.unshift({field,status:'Unclear',question,choices})
@@ -88,6 +91,7 @@ for(const name of ['pdfmake.min.js','vfs_fonts.js']){
 files['/export.js']='export.js'
 const publicDemo=process.env.PUBLIC_DEMO==='true'
 const server=http.createServer(async(req,res)=>{
+  req.url=req.url.split('?')[0]
   if(Object.hasOwn(files,req.url)){
     const file=files[req.url]
     res.setHeader('Content-Type',({'html':'text/html','css':'text/css','js':'text/javascript'})[file.split('.').at(-1)]+'; charset=utf-8')
