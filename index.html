@@ -14,7 +14,7 @@ button:hover{box-shadow:inset 0 0 0 2px #699782}#run{background:#154e40;color:wh
 article{padding:16px 0;border-top:1px solid #eee}span{display:inline-block;padding:3px 10px;border-radius:20px;background:#eee;font-size:13px;margin-right:10px}
 .Confirmed{background:#d5f3df}.Unclear,mark{background:#ffebbb}p{white-space:pre-wrap;overflow-wrap:anywhere}
 @media(min-width:800px){main{display:grid;grid-template-columns:4fr 5fr;gap:22px;align-items:start}h1{grid-column:1/-1}section:first-of-type{position:sticky;top:20px}}
-</style>
+</style><link rel="stylesheet" href="style.css">
 <header><strong>◩ BriefReady</strong><small>Local review · Private to this tab</small></header>
 <main>
 <h1>What did the client agree to?</h1>
@@ -22,46 +22,6 @@ article{padding:16px 0;border-top:1px solid #eee}span{display:inline-block;paddi
 <textarea id="request" placeholder="Paste a client message here…"></textarea>
 <button id="sample">Try example</button> <button id="run">Review request →</button>
 <p id="source"></p></section>
-<section><b>Scope review</b><div id="results" aria-live="polite">Paste a request to see the wording behind each decision.</div></section>
+<section><b>Editable brief</b><small id="count"></small><div id="results" aria-live="polite">Paste a request to see the wording behind each decision.</div><div hidden id="outputs"><b>Delivery checklist</b><div id="tasks"></div><h3>Client questions</h3><ol id="questions"></ol><button id="brief">Copy brief</button><button id="ask">Copy questions</button></div></section>
 </main>
-<script src="review.js"></script>
-<script>
-const input = document.querySelector('textarea')
-const results = document.querySelector('#results')
-const source = document.querySelector('#source')
-document.querySelector('#sample').onclick = () => {
-  input.value = "We need a bakery website with a menu and an enquiry form. No online payments for launch. We'll send the photos. Could we go live next Friday? Maybe add ordering later."
-  render()
-}
-input.oninput = () => {
-  results.textContent = 'Review the updated request to refresh findings.'
-  source.replaceChildren()
-}
-document.querySelector('#run').onclick = render
-function render(){
-  const text = input.value
-  if (!text.trim()) return input.focus()
-  results.replaceChildren()
-  source.textContent = text
-  for (const item of review(text)){
-    const row = document.createElement('article')
-    const badge = document.createElement('span')
-    badge.className = badge.textContent = item.status
-    row.append(badge, item.excluded ? 'Excluded · ' + item.field : item.field)
-    if(item.quote){
-      const link = document.createElement('button')
-      link.textContent = item.quote
-      link.onclick = () => {
-        const start = text.indexOf(item.quote)
-        const mark = document.createElement('mark')
-        mark.textContent = item.quote
-        source.replaceChildren(text.slice(0,start),mark,text.slice(start+item.quote.length))
-        mark.scrollIntoView({block:'nearest'})
-      }
-      row.append(document.createElement('br'),link)
-    }
-    results.append(row)
-  }
-}
-</script>
-</html>
+<script src="review.js"></script><script src="app.js"></script></html>

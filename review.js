@@ -21,3 +21,4 @@ function review(text) {
   return findings
 }
 if (typeof module !== 'undefined') module.exports = review
+

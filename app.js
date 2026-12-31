@@ -1,0 +1,119 @@
+const $ = id => document.getElementById(id)
+const input = $('request')
+const prompts = {
+  Deliverable:'What exactly should we deliver, and in what quantity?',
+  Features:'Which features must be available at launch?',
+  Deadline:'What exact date should we plan for delivery?',
+  'Content owner':'Who will supply the copy and images, and when?',
+  Design:'Which visual references should we follow?',
+  'Acceptance criteria':'What checks must pass before you sign off?'
+}
+let items = []
+function element(tag, text, parent){
+  const node = document.createElement(tag)
+  node.textContent = text
+  parent.append(node)
+  return node
+}
+function action(parent, label, handler){
+  const button = element('button',label,parent)
+  button.onclick = handler
+  return button
+}
+function render(data){
+  items = data
+  $('results').replaceChildren()
+  $('outputs').hidden = false
+  for(const item of items){
+    const row = element('article','',$('results'))
+    const status = element('select','',row)
+    status.setAttribute('aria-label',item.field+' status')
+    for(const name of ['Confirmed','Unclear','Missing','Excluded']){
+      status.add(new Option(name,name,false,item.status===name))
+    }
+    element('b',item.field,row)
+    if(item.quote){
+      action(row,'“'+item.quote+'”',()=>{
+        input.focus()
+        const start = input.value.indexOf(item.quote)
+        input.setSelectionRange(start,start+item.quote.length)
+      }).className='quote'
+    }
+    const edit = element('input','',row)
+    edit.placeholder='Add a decision or client answer'
+    edit.value=item.value
+    edit.setAttribute('aria-label',item.field+' decision')
+    const note = element('small','',row)
+    function sync(){
+      note.textContent = item.value!==item.original ? 'Edited by you' : ''
+      if(!item.value.trim() && ['Confirmed','Excluded'].includes(item.status)){
+        status.value=item.status='Missing'
+      }
+      status.className=item.status
+      outputs()
+    }
+    edit.oninput=()=>{
+      item.value=edit.value
+      item.done=false
+      sync()
+    }
+    status.onchange=()=>{
+      item.status=status.value
+      item.done=false
+      sync()
+    }
+    sync()
+  }
+}
+function outputs(){
+  const tasks=$('tasks'), questions=$('questions')
+  tasks.replaceChildren()
+  questions.replaceChildren()
+  const open=new Set()
+  for(const item of items){
+    if(item.status==='Confirmed' && ['Deliverable','Features'].includes(item.field)){
+      const label=element('label','',tasks)
+      const box=document.createElement('input')
+      box.type='checkbox'
+      box.checked=!!item.done
+      box.onchange=()=>item.done=box.checked
+      label.append(box,item.value)
+    }
+    if(['Missing','Unclear'].includes(item.status)){
+      open.add(item.question || prompts[item.field] || 'Could you clarify '+item.field+'?')
+    }
+  }
+  for(const q of open) element('li',q,questions)
+  if(!tasks.children.length) tasks.textContent='No confirmed deliverables yet.'
+  if(!open.size) questions.textContent='All decisions reviewed.'
+  $('count').textContent=open.size+' open questions'
+}
+function start(data){
+  render(data.map(i=>{
+    const value=i.value || i.quote || ''
+    return {...i,value,original:value,status:i.excluded?'Excluded':i.status}
+  }))
+}
+$('run').onclick=()=>{
+  if(!input.value.trim()) return input.focus()
+  start(review(input.value))
+}
+$('sample').onclick=()=>{
+  input.value="We need a bakery website with a menu and an enquiry form. No online payments for launch. We'll send the photos. Could we go live next Friday? Maybe add ordering later."
+  $('run').click()
+}
+input.oninput=()=>{
+  $('outputs').hidden=true
+  $('results').textContent='Review the updated request to refresh findings.'
+  $('count').textContent=''
+}
+async function copy(button,text){
+  try{
+    await navigator.clipboard.writeText(text)
+    const old=button.textContent
+    button.textContent='Copied ✓'
+    setTimeout(()=>button.textContent=old,1500)
+  }catch{prompt('Copy this text',text)}
+}
+$('brief').onclick=()=>copy($('brief'),items.map(i=>i.field+' · '+i.status+': '+(['Confirmed','Excluded'].includes(i.status)?i.value:'To be confirmed')).join('\n'))
+$('ask').onclick=()=>copy($('ask'),Array.from($('questions').children,n=>n.textContent).join('\n'))

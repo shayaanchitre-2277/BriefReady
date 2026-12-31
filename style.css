@@ -1,0 +1,12 @@
+select,article input{font:inherit;color:inherit;border:1px solid #d5dfd8;border-radius:8px;padding:8px}
+select{margin-right:10px;font-size:14px}
+article input{width:100%;margin-top:10px}
+.quote{display:block;text-align:left;background:transparent;color:#47685e;font-weight:400;padding:8px 0;overflow-wrap:anywhere}
+.Excluded{background:#f8dfd8}
+#tasks label{display:block;padding:6px 0}
+input[type=checkbox]{accent-color:#154e40;margin-right:10px}
+label:has(:checked){text-decoration:line-through;color:#617469}
+#outputs{background:#173e35;color:#fff;margin:18px -8px -8px;padding:22px;border-radius:14px}
+#outputs button{color:#163c32;margin:6px 3px}
+#count{display:block;margin:8px 0}
+li{margin-bottom:8px}
