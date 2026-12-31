@@ -457,15 +457,15 @@ $('export').onclick=async()=>{
     const documentSpec=clientDocument(title,snapshot)
     if(/[\u0900-\u097f₹]/.test(JSON.stringify(documentSpec))){
       const fontName='NotoDev-Regular.ttf'
-      if(!window.pdfMake.vfs[fontName]){
+      if(!window.pdfMake.fonts?.NotoDev){
         const response=await fetch(fontName)
         if(!response.ok) throw Error('Missing Devanagari font')
         const bytes=new Uint8Array(await response.arrayBuffer())
         let binary=''
         for(let i=0;i<bytes.length;i+=8192) binary+=String.fromCharCode(...bytes.subarray(i,i+8192))
-        window.pdfMake.vfs[fontName]=btoa(binary)
+        window.pdfMake.addVirtualFileSystem({[fontName]:btoa(binary)})
       }
-      window.pdfMake.fonts={...window.pdfMake.fonts,Roboto:{normal:'Roboto-Regular.ttf',bold:'Roboto-Medium.ttf',italics:'Roboto-Italic.ttf',bolditalics:'Roboto-MediumItalic.ttf'},NotoDev:{normal:fontName,bold:fontName,italics:fontName,bolditalics:fontName}}
+      window.pdfMake.addFonts({NotoDev:{normal:fontName,bold:fontName,italics:fontName,bolditalics:fontName}})
       documentSpec.defaultStyle.font='NotoDev'
     }
     const filename=title.replace(/[<>:"/\\|?*]/g,'-')+' - Brief.pdf'

@@ -104,7 +104,7 @@ const server=http.createServer(async(req,res)=>{
   req.url=req.url.split('?')[0]
   if(Object.hasOwn(files,req.url)){
     const file=files[req.url]
-    res.setHeader('Content-Type',({'html':'text/html','css':'text/css','js':'text/javascript'})[file.split('.').at(-1)]+'; charset=utf-8')
+    res.setHeader('Content-Type',file.endsWith('.ttf')?'font/ttf':({'html':'text/html','css':'text/css','js':'text/javascript'})[file.split('.').at(-1)]+'; charset=utf-8')
     if(publicDemo && file==='index.html'){
       return res.end(fs.readFileSync(__dirname+'/index.html','utf8').replace(/<details>.*?id="ai".*?<\/details>/s,'<button id="ai" hidden></button>'))
     }
