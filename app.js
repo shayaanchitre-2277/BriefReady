@@ -25,6 +25,16 @@ function render(data){
 
   reviewedSource=input.value
   items = data
+  const changes=items.filter(i=>i.revisionNote)
+  const history=$('revisionSummary')
+  history.replaceChildren()
+  history.hidden=!changes.length
+  if(changes.length){
+    element('summary','Revision at save · '+changes.length+(changes.length===1?' change':' changes'),history)
+    const list=element('ul','',history)
+    for(const item of changes) element('li',item.revisionNote,list)
+    history.open=true
+  }
   const missed=review.unmatched(input.value,items)
   let gap=$('notCaptured')
   if(!gap){
@@ -198,6 +208,9 @@ function outputs(){
     })
   }
   updateTasks()
+  const blockers=[...new Set(items.filter(i=>pending(i) && (i.choices || ['Deliverable','Features','Budget','Deadline'].includes(i.field))).map(i=>i.field))]
+  $('estimate').hidden=!items.some(pending)
+  $('estimate').textContent=blockers.length?'Before estimating, clarify: '+blockers.join(', '):'Verify the remaining details before sharing an estimate.'
   const open=questions.children.length
   for(const [status,title] of [['Confirmed','In scope'],['Excluded','Out of scope'],['Pending','To be confirmed']]){
     const group=items.filter(i=>pending(i)?status==='Pending':i.status===status)
@@ -272,6 +285,7 @@ function preserveReview(){
 }
 input.oninput=()=>{
   $('notice').textContent=''
+  if($('revisionSummary')) $('revisionSummary').hidden=true
   $('notCaptured')?.remove()
   if(!restoring && items.some(i=>i.done) && !confirm('Editing starts a revision. Only unchanged tasks keep their checkmarks. Continue?')){
     input.value=reviewedSource
@@ -615,6 +629,7 @@ $('compare').onclick=()=>{
   })
   action(diff,'Save new revision',()=>{
     const next=structuredClone(items)
+    for(const item of next) delete item.revisionNote
     const used=new Set()
     for(const {quote,field,target,decision,keep,retained} of rows){
       const previous=items[target.value]
@@ -631,6 +646,9 @@ $('compare').onclick=()=>{
         return
       }
       const entry={field:field.value,quote,value:quote,original:quote,status:decision.value,done:false}
+      const oldScope=previous?.value || previous?.choices?.map(c=>c.quote).join(' / ') || previous?.status
+      const change=pending(entry)?'Open':entry.status==='Excluded'?'Excluded':previous?'Replaced':'Added'
+      entry.revisionNote=change+' · '+(previous?oldScope+' → ':'')+quote
       if(previous){
         used.add(previous)
         if(pending(entry) && !pending(previous)){
@@ -638,7 +656,7 @@ $('compare').onclick=()=>{
           return
         }
         if(!retained.hidden && keep.value.trim()){
-          next.push({...entry,value:keep.value.trim(),original:previous.value,status:'Confirmed',quote:previous.quote || previous.value})
+          next.push({...entry,revisionNote:'Retained · '+keep.value.trim(),value:keep.value.trim(),original:previous.value,status:'Confirmed',quote:previous.quote || previous.value})
         }
         next[Number(target.value)]=entry
       }else{
