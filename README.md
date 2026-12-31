@@ -39,3 +39,7 @@ Try example, inspect the two payment quotes, select the client's preferred optio
 ## Review limits
 
 The server accepts up to six valid AI requests per rolling minute across each running instance. A restart resets this counter. A 429 response leaves browser review available. Projects are stored locally. Check the source passages flagged as uncaptured before sharing. For removals, choose the previous confirmed decision and Exclude from scope. Enter any retained work when replacing a combined task.
+
+## Public demo regression tests
+
+Run npm ci, then npx playwright install chromium and npm run test:demos. Each test starts in an isolated browser context. Both sites must be online. The tests exercise local review, saved revisions and PDF download without using Gemini.

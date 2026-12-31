@@ -1,9 +1,13 @@
 {
   "scripts": {
     "start": "node server.js",
-    "test": "node test.js && node ai-test.js"
+    "test": "node test.js && node ai-test.js",
+    "test:demos": "playwright test demos.spec.js --workers=2 --reporter=line"
   },
   "dependencies": {
     "pdfmake": "^0.2.20"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
   }
 }
