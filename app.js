@@ -166,3 +166,4 @@ $('clear').onclick=()=>{
 }
 
 
+$('help').onclick=()=>$('guide').showModal()

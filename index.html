@@ -2,20 +2,26 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BriefReady · Project review</title>
+<title>BriefReady · Brief studio</title>
 <link rel="stylesheet" href="style.css">
-<header><div class="bar"><strong><em>✓</em> BriefReady</strong><small>● &nbsp; Local workspace</small></div></header>
+<header><div class="bar"><strong><em>✓</em> BriefReady</strong><button id="help">How it works</button></div></header>
+<dialog id="guide"><h2>How it works</h2><p>Paste one request and review it locally. Select a quote to find the original wording. Choose between conflicting instructions only after checking with your client.</p><p>Edit a decision and set its status to Confirmed to remove the question. Copy the brief and remaining questions before leaving this tab.</p><form method="dialog"><button>Got it</button></form></dialog>
 <main>
-<div class="intro"><h1>Project review</h1>Turn a client message into a brief you can share.</div>
+<div class="intro"><h1>Brief studio<span>.</span></h1>Turn a client message into a clear, editable project brief.</div>
 <section class="source">
 <div class="bar"><label for="request"><b>Client request</b></label><button id="sample">Try example ↗</button></div>
-<textarea id="request" maxlength="8000" placeholder="Paste an email or chat message here…"></textarea>
+<textarea id="request" maxlength="8000" placeholder="Paste a client email, chat or project request here…"></textarea>
 <div class="bar"><small id="length">0 / 8,000</small><button id="clear">Clear</button></div>
 <button id="run">Review request →</button>
 <details><summary>Optional AI review</summary><p>OpenAI receives the message only after you approve. Remove sensitive information first.</p><button id="ai">Review with OpenAI</button></details>
 <small id="notice" role="status"></small>
-</section><section id="draft"><div class="bar"><h2>Project brief</h2><small id="count"></small></div><div id="results" aria-live="polite"><div class="empty"><i>✓</i><h3>Your brief starts here</h3>Review a message to separate agreed work from open decisions.</div></div><div hidden id="outputs"><b>Delivery checklist</b><div id="tasks"></div><h3>Client questions</h3><ol id="questions"></ol><button id="brief">Copy brief</button><button id="ask">Copy questions</button></div></section>
+</section>
+<section id="draft"><div class="bar"><h2>Project brief</h2><small id="count"></small></div>
+<div id="results" aria-live="polite"><div class="empty">
+<div class="paper" aria-hidden="true"><div class="sheet"><b></b><hr><hr><hr><hr></div><i>✓</i></div>
+<h3>Your brief starts here</h3>Review a request to see confirmed scope,<br>missing details and questions for your client.</div></div><div hidden id="outputs"><b>Delivery checklist</b><div id="tasks"></div><h3>Client questions</h3><ol id="questions"></ol><button id="brief">Copy brief</button><button id="ask">Copy questions</button></div></section>
 </main>
 <script src="review.js"></script><script src="app.js"></script></html>
+
 
 
