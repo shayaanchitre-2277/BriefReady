@@ -239,22 +239,23 @@ $('ai').onclick=async()=>{
   const requestVersion=version
   const text=input.value
   if(!text.trim()) return input.focus()
-  if(!confirm('Send the request above to OpenAI for analysis? Remove private details first.')) return
+  if(!confirm('Send the request above to Gemini for analysis? Free-tier inputs may be used for training. Use synthetic or public data only.')) return
   $('ai').disabled=true
-  $('notice').textContent='Reviewing with OpenAI…'
+  $('notice').textContent='Reviewing with Gemini…'
   try{
     const response=await fetch('/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})})
+    if(response.status===429) throw Error('AI quota reached. Use local review.')
     if(response.status===503) throw Error('AI key missing on server. Use Review request for local analysis.')
     if(!response.ok) throw Error()
     const data=await response.json()
     if(requestVersion!==version) return
     if(text===input.value){
       start(data)
-      $('notice').textContent='OpenAI draft · Check each quote before sharing.'
+      $('notice').textContent='Gemini draft · Check each quote before sharing.'
     }else $('notice').textContent='Request changed. Run again.'
   }catch(error){
     if(version!==requestVersion) return
-    $('notice').textContent=error.message.startsWith('AI key')?error.message:'AI unavailable. Retry or run a local review.'
+    $('notice').textContent=error.message.startsWith('AI ')?error.message:'AI unavailable. Retry or run a local review.'
   }finally{$('ai').disabled=false}
 }
 

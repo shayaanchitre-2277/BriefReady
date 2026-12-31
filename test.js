@@ -9,7 +9,7 @@ assert(review('No payments. Add a menu.').some(i=>i.quote==='Add a menu' && !i.e
 const {validate}=require('./server')
 const fact={field:'Deliverable',quote:'Build a logo',value:'Logo',status:'Confirmed'}
 assert.throws(()=>validate('Build a website',{items:[fact]}))
-assert.equal(validate('Build a logo',{items:[fact]})[0].value,'Logo')
+assert.equal(validate('Build a logo',{items:[fact]})[0].value,'Build a logo')
 const bakery = review('Build a website with a menu. Could we launch next Tuesday?')
 assert.equal(bakery.find(i=>i.field==='Features').value,'a menu')
 assert.equal(bakery.find(i=>i.field==='Deadline').status,'Unclear')

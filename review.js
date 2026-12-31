@@ -25,7 +25,7 @@ function review(text) {
   return resolvePayments(findings)
 }
 function resolvePayments(items){
-  const payments = items.filter(i=>i.field==='Features' && /\b(upi|payments?|checkout)\b/i.test(i.quote) && i.status==='Confirmed')
+  const payments = items.filter(i=>i.field==='Features' && /\b(upi|payments?|checkout)\b/i.test(i.quote) && ['Confirmed','Excluded'].includes(i.status))
   if(!payments.some(i=>i.excluded) || !payments.some(i=>!i.excluded)) return items
   return [...items.filter(i=>!payments.includes(i)),{
     field:'Features',status:'Unclear',choices:payments,
@@ -35,4 +35,3 @@ function resolvePayments(items){
 if (typeof module !== 'undefined') module.exports = review
 
 review.resolvePayments = resolvePayments
-

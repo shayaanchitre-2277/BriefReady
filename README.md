@@ -1,7 +1,9 @@
 # BriefReady
 Run npm ci with Node 22, then start the app using node server.js and open http://127.0.0.1:4188/. Run node test.js for regression checks.
 
-For optional OpenAI review set OPENAI_API_KEY in a private .env file and run node --env-file=.env server.js. OPENAI_MODEL overrides gpt-4.1-mini. Only use with requests you may send to OpenAI. Keep the server local. Check all suggestions against their quotes. Local conflict detection covers payment reversals only.
+Optional Gemini review uses gemini-3.1-flash-lite. Store GEMINI_API_KEY in the private .env file and restart the server. Keep billing unlinked for free-tier testing. Free-tier data may be used for product improvement. Use only synthetic or public examples. Local review sends no requests. For Windows certificate chain errors use node --use-system-ca server.js on a supported Node release.
+
+Run node ai-test.js for offline checks. Explicitly running node --use-system-ca --env-file=.env ai-test.js --live sends seven synthetic requests. The final run passed payment, deadline, photo ownership and login contradictions, incomplete scope, tentative booking and an injected checkout instruction. Results cover the combined AI and local checks. Verify the quotes manually. Conflicting dates or owners may describe separate milestones. The rules cannot detect every conflict.
 
 
 ## Project history
