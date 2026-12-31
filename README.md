@@ -1,5 +1,7 @@
 # BriefReady
 
+[**Round 2 submission PDF**](./BriefReady-Round2-Submit.pdf)
+
 [Open the live Render app](https://briefready-innovators.onrender.com/) · [Local review fallback](https://shayaanchitre-2277.github.io/BriefReady/)
 
 Choose **Try example**. Compare the payment quotes, choose UPI for this demonstration, then check that three tasks and four questions remain. Use **Download PDF** to inspect the client handoff.
