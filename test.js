@@ -14,3 +14,17 @@ const bakery = review('Build a website with a menu. Could we launch next Tuesday
 assert.equal(bakery.find(i=>i.field==='Features').value,'a menu')
 assert.equal(bakery.find(i=>i.field==='Deadline').status,'Unclear')
 assert.equal(review('No checkout.').find(i=>i.field==='Features').excluded,true)
+
+const clientDocument = require('./export')
+const task={field:'Features',status:'Confirmed',value:'Menu',done:true}
+const definition=clientDocument('Bakery',[
+  task,{...task,done:false},
+  {field:'Deadline',status:'Missing',answer:'PRIVATE-DRAFT',prompt:'Which date?'},
+  {field:'Design',status:'Excluded',value:'Animation'}
+])
+const exported=JSON.stringify(definition.content)
+assert(!exported.includes('PRIVATE-DRAFT'))
+assert(exported.includes('Which date?'))
+assert(exported.includes('Animation'))
+assert(exported.includes('[x]  Complete'))
+assert(!exported.includes('[  ]  Open'))

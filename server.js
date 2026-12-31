@@ -29,10 +29,14 @@ async function analyze(text){
   return validate(text,JSON.parse(body.choices[0].message.content))
 }
 const files={'/':'index.html','/style.css':'style.css','/app.js':'app.js','/review.js':'review.js'}
+for(const name of ['pdfmake.min.js','vfs_fonts.js']){
+  files['/'+name]='node_modules/pdfmake/build/'+name
+}
+files['/export.js']='export.js'
 const server=http.createServer(async(req,res)=>{
   if(Object.hasOwn(files,req.url)){
     const file=files[req.url]
-    res.setHeader('Content-Type',({'html':'text/html','css':'text/css','js':'text/javascript'})[file.split('.')[1]]+'; charset=utf-8')
+    res.setHeader('Content-Type',({'html':'text/html','css':'text/css','js':'text/javascript'})[file.split('.').at(-1)]+'; charset=utf-8')
     return res.end(fs.readFileSync(__dirname+'/'+file))
   }
   if(req.url!=='/review'||req.method!=='POST'||req.headers['content-type']!=='application/json') return res.writeHead(404).end()
@@ -51,4 +55,3 @@ const server=http.createServer(async(req,res)=>{
 })
 if(require.main===module) server.listen(Number(process.env.PORT || 4188),'127.0.0.1')
 module.exports={validate,server}
-

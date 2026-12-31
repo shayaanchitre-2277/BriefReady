@@ -24,7 +24,7 @@
 </section>
 <section id="draft"><div class="bar"><h2>Project brief</h2><small id="count" role="status"></small></div>
 <div id="outputs">
-<nav role="tablist" aria-label="Project workspace">
+<button hidden id="export">Download PDF ↓</button><small role="status" id="pdfStatus"></small><nav role="tablist" aria-label="Project workspace">
 <button role="tab" id="reviewTab" aria-controls="results" aria-selected="true">Review <span></span></button>
 <button role="tab" id="briefTab" aria-controls="document" aria-selected="false" tabindex="-1">Brief</button>
 <button role="tab" id="tasksTab" aria-controls="delivery" aria-selected="false" tabindex="-1">Checklist <span></span></button>
@@ -36,4 +36,4 @@
 </div><div role="tabpanel" aria-labelledby="reviewTab" id="results" aria-live="polite"><div class="empty">
 <div class="paper" aria-hidden="true"><div class="sheet"><b></b><hr><hr><hr><hr></div><i>✓</i></div>
 <h3>Your brief starts here</h3>Review a request to see confirmed scope,<br>missing details and questions for your client.</div></div></section></main>
-<script src="review.js"></script><script src="app.js"></script></html>
+<script src="review.js"></script><script src="export.js"></script><script src="app.js"></script></html>

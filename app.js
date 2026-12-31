@@ -23,6 +23,7 @@ function action(parent, label, handler){
 function render(data){
 
   items = data
+  $('export').hidden=false
   items.sort((a,b)=>Number(!!b.choices)-Number(!!a.choices))
   $('results').replaceChildren()
   $('outputs').hidden = false
@@ -217,6 +218,8 @@ $('sample').onclick=()=>{
 input.oninput=()=>{
   activate($('reviewTab'))
   items=[]
+  $('export').hidden=true
+  $('pdfStatus').textContent=''
   $('outputs').hidden=true
   $('results').textContent='Review the updated request to refresh findings.'
   $('count').textContent=''
@@ -398,3 +401,39 @@ try{
   const last=JSON.parse(localStorage.getItem(currentKey))
   if(last?.id) loadProject(readProject(last.id),last.tab)
 }catch{failure()}
+
+function loadScript(src){
+  return new Promise((resolve,reject)=>{
+    const script=document.createElement('script')
+    script.src=src
+    script.onload=resolve
+    script.onerror=reject
+    document.head.append(script)
+  })
+}
+$('export').onclick=async()=>{
+  const button=$('export')
+  const title=$('title').value.trim() || 'Project brief'
+  const snapshot=items.map(i=>({...i,prompt:pending(i)?questionFor(i):null}))
+  if(snapshot.some(i=>['Confirmed','Excluded'].includes(i.status) && !i.value.trim())){
+    $('pdfStatus').textContent='Fill in empty decisions before exporting.'
+    return
+  }
+  button.disabled=true
+  $('pdfStatus').textContent='Preparing PDF…'
+  try{
+    if(!window.pdfMake) await loadScript('/pdfmake.min.js')
+    if(!window.pdfMake.vfs) await loadScript('/vfs_fonts.js')
+    const filename=title.replace(/[<>:"/\\|?*]/g,'-')+' - Brief.pdf'
+    await new Promise((resolve,reject)=>{
+      const timeout=setTimeout(()=>reject(Error()),30000)
+      window.pdfMake.createPdf(clientDocument(title,snapshot)).download(filename,()=>{
+        clearTimeout(timeout)
+        resolve()
+      })
+    })
+    $('pdfStatus').textContent='PDF ready'
+  }catch{
+    $('pdfStatus').textContent='Export failed. Check the local server and retry.'
+  }finally{button.disabled=false}
+}

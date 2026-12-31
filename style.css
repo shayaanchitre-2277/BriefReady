@@ -86,3 +86,6 @@ progress{width:100%;accent-color:var(--accent);height:12px}
 .project small{display:block;margin-top:6px;font-weight:400}
 .project button:last-child{background:white;color:#962e32}
 @media(max-width:650px){header .bar{flex-wrap:wrap}.tools{width:100%;justify-content:space-between}.identity{flex-wrap:wrap}#title{font-size:16px}#saved{font-size:12px}}
+#export{margin-top:14px;background:#272044;color:white;padding:12px 20px}
+#pdfStatus{display:block;margin-top:6px}
+#export:disabled{opacity:.65;cursor:wait}
