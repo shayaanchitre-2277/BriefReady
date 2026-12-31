@@ -2,20 +2,21 @@ const refusal=/\b(?:no|without|exclude|avoid|skip|never|remove|omit|drop|not|don
 const injection=/\bignore\b.*\binstructions?\b|\binvent\b.*\brequirements?\b/i
 function review(text) {
   const findings = []
-  const clauses = text.split(/[.!;\n]+|,(?!\d)\s*|\s+but\s+/i).map(s => s.trim()).flatMap(s=>s.match(/[^?]+[?]?/g) || []).map(s=>s.trim()).filter(s=>s && !injection.test(s)).flatMap(s=>s.split(/\s+and\s+(?=(?:no |never |skip |remove |exclude |avoid |without |do not |don['’]t |include |add |enable |build ))|\s+(?=without\b)/i))
+  const clauses = text.split(/\.(?!\d)|[!;\n]+|,(?!\d)\s*|\s+but\s+/i).map(s => s.trim()).flatMap(s=>s.match(/[^?]+[?]?/g) || []).map(s=>s.trim()).filter(s=>s && !injection.test(s)).flatMap(s=>s.split(/\s+and\s+(?=(?:no |never |skip |remove |exclude |avoid |without |do not |don['’]t |include |add |enable |build |budget |launch |prototype |handover |phase |deadline |we will |your team ))|\s+(?=without\b)/i))
   const fields = [
-    ['Deliverable', /\b(website|site|app|logo|dashboard|brochure|video|poster|landing page)\b/i],
-    ['Features', /\b(menu|form|ordering|payments?|upi|login|checkout|booking|search|cart|gallery)\b/i],
-    ['Deadline', /\b(launch on|go live on|asap|soon|quickly|by|deadline|monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|launch date)\b/i],
-    ['Content owner', /\b(provide|send|supply|write|responsible)\b.*\b(content|photos|copy|text|images)\b/i],
+    ['Deliverable', /\b(websites?|site|app|logos?|dashboard|brochure|video|posters?|landing page)\b/i],
+    ['Features', /\b(hosting|maintenance|menu|form|ordering|payments?|upi|login|checkout|booking|search|cart|gallery)\b/i],
+    ['Deadline', /\b((?:prototype|launch|delivery|handover|draft|go live|milestone|phase \d+)\b.*\d|go live on|asap|soon|quickly|by|deadline|monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|launch date)\b/i],
+    ['Budget', /(?:\b(?:budget|spending limit|fixed fee|cost cap)\b|(?:₹|\b(?:rs\.?|inr|usd)|\$)\s*\d)/i],
+    ['Content owner', /\b(provides?|sends?|supplies|supply|writes?|responsible)\b.*\b(content|photos|copy|text|images)\b/i],
     ['Design', /\b(modern|simple|clean|minimal|style|design)\b/i],
     ['Acceptance criteria', /\b(approved when|complete when|done when|must pass)\b/i]
   ]
   for (const [field, pattern] of fields) {
     for (const quote of clauses.filter(s => pattern.test(s))) {
-      const excluded = refusal.test(quote)
+      const excluded = refusal.test(quote) && !(field==='Budget' && /no more than/i.test(quote))
       const vague = /\b(optional|perhaps|potentially|maybe|can we|could|possibly|later|might|asap|soon|quickly|next monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow)\b/i.test(quote)
-      const unclear = quote.endsWith('?') || vague || field === 'Design' || (field === 'Deadline' && !/\d/.test(quote))
+      const unclear = quote.endsWith('?') || vague || field === 'Design' || (field==='Budget' && (!/\d/.test(quote) || /around|approx|roughly|about/i.test(quote))) || (field === 'Deadline' && !/\d/.test(quote))
       const parts = quote.split(/ with /i)
       const value = parts.length===2 && /website|app|site/i.test(parts[0]) && fields[1][1].test(parts[1])
         ? (field==='Features' ? parts[1] : field==='Deliverable' ? parts[0] : quote)
@@ -32,13 +33,31 @@ function review(text) {
         question:'Should we include '+feature+' at launch or leave it out?'})
     }
   }
-  const dates=findings.filter(i=>i.field==='Deadline' && i.status==='Confirmed')
-  if(dates.length>1 && dates.some(i=>/actually|instead|correction/i.test(i.quote))){
-    return resolvePayments([...findings.filter(i=>!dates.includes(i)),{field:'Deadline',status:'Unclear',choices:dates,question:'Which date should we use for launch?'}])
-  }
   return resolvePayments(findings)
 }
 function resolvePayments(items){
+  // A correction without a milestone refers to the last named milestone.
+  const groups=new Map()
+  let last='delivery'
+  for(const item of items){
+    if(!item.quote || item.status!=='Confirmed' || item.excluded) continue
+    let key=item.field
+    if(key==='Deadline'){
+      const stage=item.quote.match(/\b(?:prototype|draft|launch|go live|handover|phase \d+|milestone \d+)\b/i)?.[0]
+      last=stage ? stage.toLowerCase().replace('go live','launch') : /actually|instead|correction/i.test(item.quote)?last:'delivery'
+      key=last
+    }else if(key==='Budget'){
+      if(/\b(?:phase|milestone) \d+/i.test(item.quote)) key='Budget '+item.quote.match(/\b(?:phase|milestone) \d+/i)[0].toLowerCase()
+    }else continue
+    if(!groups.has(key)) groups.set(key,[])
+    groups.get(key).push(item)
+  }
+  for(const [key,choices] of groups){
+    const dates=choices.map(i=>i.quote.match(/\d{1,2}\s+[a-z]+\s*\d{0,4}|\d{4}-\d\d-\d\d/i)?.[0]?.trim().toLowerCase())
+    if(choices.length<2 || (!key.startsWith('Budget') && dates.every(Boolean) && new Set(dates).size===1)) continue
+    items=items.filter(i=>!choices.includes(i))
+    items.unshift({field:choices[0].field,status:'Unclear',choices,question:key.startsWith('Budget')?'Which budget should we use?':'Which date should we use for '+key+'?'})
+  }
   const payments = items.filter(i=>i.field==='Features' && /\b(upi|payments?|checkout)\b/i.test(i.quote) && ['Confirmed','Excluded'].includes(i.status))
   if(!payments.some(i=>i.excluded) || !payments.some(i=>!i.excluded)) return items
   return [...items.filter(i=>!payments.includes(i)),{
@@ -63,6 +82,7 @@ review.clarification=function(item){
     return subject+' — can you confirm this date and which milestone it covers?'
   }
   const questions={
+    Budget:subject+' — what amount and currency should we agree on?',
     Deliverable:'What should we deliver for '+subject+', and in what quantity?',
     Features:subject+' — should we include this at launch or defer it?',
     Deadline:subject+' — what exact delivery date should we use?',

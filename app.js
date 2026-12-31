@@ -3,6 +3,7 @@ const input = $('request')
 const prompts = {
   Deliverable:'What exactly should we deliver, and in what quantity?',
   Features:'Which features must be available at launch?',
+  Budget:'What budget and currency should we plan for?',
   Deadline:'What exact date should we plan for delivery?',
   'Content owner':'Who will supply the copy and images, and when?',
   Design:'Which visual references should we follow?',
@@ -24,7 +25,8 @@ function render(data){
 
   items = data
   $('export').hidden=false
-  items.sort((a,b)=>Number(!!b.choices)-Number(!!a.choices))
+  const priority=i=>i.choices ? 0 : i.status==='Unclear' ? 1 : 2
+  items.sort((a,b)=>priority(a)-priority(b))
   $('results').replaceChildren()
   $('outputs').hidden = false
   for(const item of items){
@@ -38,7 +40,12 @@ function render(data){
     if(item.choices){
       element('p','Conflicting instructions · Choose the current scope',row)
       for(const choice of item.choices){
-        action(row,'Choose: '+choice.quote,()=>{
+        action(row,'“'+choice.quote+'”',()=>{
+          input.focus()
+          const start=input.value.indexOf(choice.quote)
+          if(start>=0) input.setSelectionRange(start,start+choice.quote.length)
+        }).className='quote'
+        action(row,'Use this decision',()=>{
           if(!confirm('Use this decision? '+choice.quote)) return
           item.answer=''
           item.value=edit.value=choice.quote
@@ -134,6 +141,7 @@ function outputs(){
     const confirmAnswer=action(row,'Confirm answer',()=>apply('Confirmed'))
     const exclude=action(row,'Exclude',()=>apply('Excluded'))
     function validateAnswer(){
+      answer.setCustomValidity('')
       item.answer=answer.value
       confirmAnswer.disabled=exclude.disabled=!answer.value.trim()
     }
@@ -142,6 +150,11 @@ function outputs(){
     function apply(status){
       const reply=answer.value.trim()
       const short=/^(yes|no)[.!]?$/i.test(reply)
+      if(short && (!item.quote || item.choices)){
+        answer.setCustomValidity('Please specify the decision, including which option you mean.')
+        answer.reportValidity()
+        return
+      }
       if(short && /^no/i.test(reply)) status='Excluded'
       item.value=short ? (item.quote || item.field)+' — '+reply : reply
       item.status=status
@@ -441,10 +454,24 @@ $('export').onclick=async()=>{
   try{
     if(!window.pdfMake) await loadScript('pdfmake.min.js')
     if(!window.pdfMake.vfs) await loadScript('vfs_fonts.js')
+    const documentSpec=clientDocument(title,snapshot)
+    if(/[\u0900-\u097f₹]/.test(JSON.stringify(documentSpec))){
+      const fontName='NotoDev-Regular.ttf'
+      if(!window.pdfMake.vfs[fontName]){
+        const response=await fetch(fontName)
+        if(!response.ok) throw Error('Missing Devanagari font')
+        const bytes=new Uint8Array(await response.arrayBuffer())
+        let binary=''
+        for(let i=0;i<bytes.length;i+=8192) binary+=String.fromCharCode(...bytes.subarray(i,i+8192))
+        window.pdfMake.vfs[fontName]=btoa(binary)
+      }
+      window.pdfMake.fonts={...window.pdfMake.fonts,Roboto:{normal:'Roboto-Regular.ttf',bold:'Roboto-Medium.ttf',italics:'Roboto-Italic.ttf',bolditalics:'Roboto-MediumItalic.ttf'},NotoDev:{normal:fontName,bold:fontName,italics:fontName,bolditalics:fontName}}
+      documentSpec.defaultStyle.font='NotoDev'
+    }
     const filename=title.replace(/[<>:"/\\|?*]/g,'-')+' - Brief.pdf'
     await new Promise((resolve,reject)=>{
       const timeout=setTimeout(()=>reject(Error()),30000)
-      window.pdfMake.createPdf(clientDocument(title,snapshot)).download(filename,()=>{
+      window.pdfMake.createPdf(documentSpec).download(filename,()=>{
         clearTimeout(timeout)
         resolve()
       })
