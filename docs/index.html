@@ -11,6 +11,15 @@
 <p>Saved in this browser on this device. Clearing site data removes your projects.</p>
 <div id="recent"></div>
 </dialog>
+<dialog id="change" aria-labelledby="changeTitle">
+<div class="bar"><h2 id="changeTitle">Scope changes</h2><button id="dismiss">Close</button></div>
+<p>Compare a follow-up with the current brief. Select the decision to replace or keep it as a separate addition.</p>
+<div class="bar"><label for="extra">Client follow-up</label><button id="exampleChange">Try follow-up ↗</button></div>
+<textarea id="extra" maxlength="2000" placeholder="One change per line"></textarea>
+<button id="compare">Compare scope →</button>
+<div id="diff"></div>
+<small role="status" id="changeStatus"></small>
+</dialog>
 <main>
 <div class="intro"><h1>Brief studio<span>.</span></h1>Turn a client message into a clear, editable project brief.</div>
 <div class="identity bar"><input id="title" aria-label="Project name" maxlength="80" placeholder="Untitled project"><small id="saved" role="status">Local autosave</small></div>
@@ -19,12 +28,12 @@
 <textarea id="request" maxlength="8000" placeholder="Paste a client email, chat or project request here…"></textarea>
 <div class="bar"><small id="length">0 / 8,000</small><button id="clear">Clear</button></div>
 <button id="run">Review request →</button>
-<button id="ai" hidden></button>
+<details><summary>Optional AI review</summary><p>Gemini receives the message only after you approve. Google may use free-tier submissions to improve products. Use synthetic or public examples only.</p><button id="ai">Review with Gemini</button></details>
 <small id="notice" role="status"></small>
 </section>
 <section id="draft"><div class="bar"><h2>Project brief</h2><small id="count" role="status"></small></div>
 <div id="outputs">
-<button hidden id="export">Download PDF ↓</button><small role="status" id="pdfStatus"></small><nav role="tablist" aria-label="Project workspace">
+<button id="changes">Compare follow-up ↗</button><button hidden id="export">Download PDF ↓</button><small role="status" id="pdfStatus"></small><nav role="tablist" aria-label="Project workspace">
 <button role="tab" id="reviewTab" aria-controls="results" aria-selected="true">Review <span></span></button>
 <button role="tab" id="briefTab" aria-controls="document" aria-selected="false" tabindex="-1">Brief</button>
 <button role="tab" id="tasksTab" aria-controls="delivery" aria-selected="false" tabindex="-1">Checklist <span></span></button>
@@ -36,4 +45,4 @@
 </div><div role="tabpanel" aria-labelledby="reviewTab" id="results" aria-live="polite"><div class="empty">
 <div class="paper" aria-hidden="true"><div class="sheet"><b></b><hr><hr><hr><hr></div><i>✓</i></div>
 <h3>Your brief starts here</h3>Review a request to see confirmed scope,<br>missing details and questions for your client.</div></div></section></main>
-<script src="review.js"></script><script src="export.js"></script><script src="app.js?v=9d7981b"></script></html>
+<script src="review.js"></script><script src="export.js"></script><script src="app.js"></script></html>

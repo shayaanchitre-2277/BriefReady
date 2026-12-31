@@ -446,3 +446,119 @@ $('export').onclick=async()=>{
     $('pdfStatus').textContent='Export failed. Check your connection and retry.'
   }finally{button.disabled=false}
 }
+
+
+// Compare against the saved review. Only explicit approvals change a decision.
+const changeDialog=$('change')
+$('changes').onclick=()=>{
+  $('extra').value=''
+  $('diff').replaceChildren()
+  $('changeStatus').textContent=''
+  changeDialog.showModal()
+}
+$('dismiss').onclick=()=>changeDialog.close()
+$('extra').oninput=()=>$('diff').replaceChildren()
+$('exampleChange').onclick=()=>{
+  $('extra').value='Add a photo gallery.\nLaunch by 15 March 2027.\nMaybe add login later.'
+  $('compare').click()
+}
+$('compare').onclick=()=>{
+  const diff=$('diff')
+  diff.replaceChildren()
+  const message=$('extra').value.trim()
+  if(!message) return $('extra').focus()
+  const lines=[...new Set(message.split(/\n/).map(line=>line.trim()).filter(Boolean))]
+  if(lines.length>16 || input.value.length+message.length+2>8000){
+    $('changeStatus').textContent='Use up to 16 lines and 8,000 combined characters.'
+    return
+  }
+  $('changeStatus').textContent=''
+  const rows=[]
+  for(const quote of lines){
+    const card=element('div','',diff)
+    card.className='delta'
+    const match=review(quote).find(i=>i.quote)
+    const same=items.find(i=>[i.quote,i.value].includes(quote) && !pending(i))
+    element('small',same?'Already reviewed':match?.status==='Confirmed'?'Proposed change':'Needs clarification',card)
+    element('strong',quote,card)
+    if(same) continue
+    const field=element('select','',card)
+    field.setAttribute('aria-label','Category for '+quote)
+    for(const name of Object.keys(prompts)) field.add(new Option(name,name))
+    field.value=match?.field || 'Features'
+    const target=element('select','',card)
+    target.setAttribute('aria-label','Previous decision for '+quote)
+    function refresh(){
+      target.replaceChildren(new Option('Keep existing decisions · Add separately',''))
+      items.forEach((item,index)=>{
+        if(item.field===field.value) target.add(new Option('Replace: '+(item.value || item.status),String(index)))
+      })
+    }
+    field.onchange=refresh
+    refresh()
+    const decision=element('select','',card)
+    decision.setAttribute('aria-label','Decision for '+quote)
+    decision.add(new Option('Ask client first','Unclear'))
+    decision.add(new Option('Approved by client','Confirmed'))
+    decision.add(new Option('Exclude from scope','Excluded'))
+    rows.push({quote,field,target,decision})
+  }
+  if(!rows.length) return
+  action(diff,'Copy change request',button=>{
+    const lines=rows.map(({quote,target,decision})=>{
+      const old=items[target.value]
+      return (old?'Replace “'+(old.value || old.status)+'” with ':'Add ')+'“'+quote+'” ('+decision.selectedOptions[0].text+')'
+    })
+    copy(button,['Please verify these scope changes before we proceed:',...lines,'Does this affect our agreed price or delivery date?'].join('\n'))
+  })
+  action(diff,'Save new revision',()=>{
+    const next=structuredClone(items)
+    const used=new Set()
+    for(const {quote,field,target,decision} of rows){
+      const previous=items[target.value]
+      if(previous && used.has(previous)){
+        $('changeStatus').textContent='Choose a different decision for each replacement.'
+        return
+      }
+      const entry={field:field.value,quote,value:quote,status:decision.value,done:false}
+      if(previous){
+        used.add(previous)
+        if(pending(entry) && !pending(previous)){
+          $('changeStatus').textContent='Keep the original decision until the client approves its replacement.'
+          return
+        }
+        next[Number(target.value)]=entry
+      }else{
+        const missing=next.findIndex(i=>i.field===entry.field && i.status==='Missing' && !i.answer && !i.value)
+        if(missing<0) next.push(entry)
+        else next[missing]=entry
+      }
+    }
+    if($('saved').classList.contains('warning')){
+      $('changeStatus').textContent='Restore browser storage before creating a revision.'
+      return
+    }
+    const original=activeId
+    const title=$('title').value
+    const source=input.value
+    preserveReview()
+    input.value=source+'\n\n'+message
+    $('length').textContent=input.value.length+' / 8,000'
+    activate($('reviewTab'))
+    const before=items
+    render(next)
+    saveProject()
+    if($('saved').classList.contains('warning')){
+      activeId=original
+      $('title').value=title
+      input.value=source
+      $('length').textContent=source.length+' / 8,000'
+      render(before)
+      $('changeStatus').textContent='Storage full. Revision could not be saved.'
+      return
+    }
+    changeDialog.close()
+    $('pdfStatus').textContent=''
+    activate($('tasksTab'))
+  }).className='applyChange'
+}

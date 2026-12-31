@@ -89,3 +89,14 @@ progress{width:100%;accent-color:var(--accent);height:12px}
 #export{margin-top:14px;background:#272044;color:white;padding:12px 20px}
 #pdfStatus{display:block;margin-top:6px}
 #export:disabled{opacity:.65;cursor:wait}
+
+#change{width:min(94%,650px);max-height:90dvh}
+#change p{color:var(--muted);line-height:1.5}
+#extra{min-height:96px;height:105px}
+#changes,#compare,.applyChange{background:#5742d9;color:white;padding:12px 18px}
+.delta{display:grid;grid-template-columns:1fr 1fr;gap:9px;background:#f6f5ff;padding:16px;border-radius:15px;margin:13px 0}
+.delta small,.delta strong,.delta select:nth-child(4){grid-column:1/-1;overflow-wrap:anywhere}
+.delta small{color:#5943bc;font-weight:700}
+.delta select{min-width:0;width:100%;padding:10px;border-radius:9px;border:1px solid #dcd9ed;background:white;color:inherit}
+#changeStatus{display:block;color:#a63532;margin-top:10px}
+@media(max-width:560px){.delta{grid-template-columns:1fr}}
