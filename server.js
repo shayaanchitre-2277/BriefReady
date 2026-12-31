@@ -112,6 +112,6 @@ const server=http.createServer(async(req,res)=>{
 })
 if(require.main===module) {
   if(!publicDemo && fs.existsSync(__dirname+"/.env")) process.loadEnvFile(__dirname+"/.env")
-  server.listen(Number(process.env.PORT || 4188),publicDemo?'0.0.0.0':'127.0.0.1')
+  server.listen(Number(process.env.PORT || 4188),(publicDemo || process.env.RENDER==='true')?'0.0.0.0':'127.0.0.1')
 }
 module.exports={validate,server,analyze}
