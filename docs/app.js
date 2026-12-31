@@ -431,8 +431,8 @@ $('export').onclick=async()=>{
   button.disabled=true
   $('pdfStatus').textContent='Preparing PDF…'
   try{
-    if(!window.pdfMake) await loadScript('/pdfmake.min.js')
-    if(!window.pdfMake.vfs) await loadScript('/vfs_fonts.js')
+    if(!window.pdfMake) await loadScript('pdfmake.min.js')
+    if(!window.pdfMake.vfs) await loadScript('vfs_fonts.js')
     const filename=title.replace(/[<>:"/\\|?*]/g,'-')+' - Brief.pdf'
     await new Promise((resolve,reject)=>{
       const timeout=setTimeout(()=>reject(Error()),30000)
@@ -443,6 +443,6 @@ $('export').onclick=async()=>{
     })
     $('pdfStatus').textContent='PDF ready'
   }catch{
-    $('pdfStatus').textContent='Export failed. Check the local server and retry.'
+    $('pdfStatus').textContent='Export failed. Check your connection and retry.'
   }finally{button.disabled=false}
 }
