@@ -2,7 +2,16 @@ const refusal=/\b(?:no|without|exclude|avoid|skip|never|remove|omit|drop|not|don
 const injection=/\bignore\b.*\binstructions?\b|\binvent\b.*\brequirements?\b/i
 function review(text) {
   const findings = []
-  const clauses = text.split(/(?<!\brs)\.(?!\d)|[!;\n]+|,(?!\d)\s*|\s+but\s+/i).map(s => s.trim()).flatMap(s=>s.match(/[^?]+[?]?/g) || []).map(s=>s.trim()).filter(s=>s && !injection.test(s)).flatMap(s=>s.split(/\s+and\s+(?=(?:no |never |skip |remove |exclude |avoid |without |do not |don['’]t |include |add |enable |build |budget |launch |prototype |handover |phase |deadline |we will |your team ))|\s+(?=without\b)/i))
+  const fragments = text.split(/(?<!\brs)\.(?!\d)|[!;\n]+|,(?!\d)\s*|\s+but\s+/i).map(s => s.trim()).flatMap(s=>s.match(/[^?]+[?]?/g) || []).map(s=>s.trim()).filter(s=>s && !injection.test(s)).flatMap(s=>s.split(/\s+and\s+(?=(?:no |never |skip |remove |exclude |avoid |without |do not |don['’]t |include |add |enable |build |budget |launch |prototype |handover |phase |deadline |we will |your team ))|\s+(?=without\b)/i))
+  // Keep a refused feature list together until a new instruction starts.
+  const clauses=[]
+  for(const fragment of fragments){
+    const last=clauses.at(-1)
+    const continuation=/^(?:(?:and|or|nor)\s+)?(?:login|booking|payments?|cart|checkout|menu|search|hosting|gallery|ordering|form|UPI|maintenance)$/i
+    if(last && refusal.test(last) && continuation.test(fragment) && text.slice(text.indexOf(last)+last.length).match(/^,\s*([^,!;.\n?]+)/)?.[1].trim()===fragment){
+      clauses[clauses.length-1]=text.slice(text.indexOf(last),text.indexOf(fragment,text.indexOf(last)+last.length)+fragment.length)
+    }else clauses.push(fragment)
+  }
   const fields = [
     ['Deliverable', /\b(websites?|site|app|logos?|dashboard|brochure|video|posters?|landing page)\b/i],
     ['Features', /\b(hosting|maintenance|menu|form|ordering|payments?|upi|login|checkout|booking|search|cart|gallery)\b/i],

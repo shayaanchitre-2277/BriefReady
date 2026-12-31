@@ -65,3 +65,5 @@ assert.equal(review('Budget around INR 5000.').find(i=>i.field==='Budget').statu
 assert.equal(review('Budget ₹25,000. Budget ₹35,000.').find(i=>i.field==='Budget').choices.length,2)
 assert.equal(review('Build a logo.').find(i=>i.field==='Budget').status,'Missing')
 assert.equal(review('Budget is Rs. 25,000.').find(i=>i.field==='Budget').value,'Budget is Rs. 25,000')
+const refusedList=review('No login, booking, or payments. Include a menu.').filter(i=>i.quote)
+assert.deepEqual(refusedList.map(i=>[i.quote,i.excluded]),[['No login, booking, or payments',true],['Include a menu',false]])
