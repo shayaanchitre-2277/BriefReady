@@ -4,10 +4,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BriefReady · Brief studio</title>
 <link rel="stylesheet" href="style.css">
-<header><div class="bar"><strong><em>✓</em> BriefReady</strong><button id="help">How it works</button></div></header>
-<dialog id="guide"><h2>How it works</h2><p>Paste one request and review it locally. Select a quote to find the original wording. Choose between conflicting instructions only after checking with your client.</p><p>Edit a decision and set its status to Confirmed to remove the question. Copy the brief and remaining questions before leaving this tab.</p><form method="dialog"><button>Got it</button></form></dialog>
+<header><div class="bar"><strong><em>✓</em> BriefReady</strong><div class="tools"><button id="history">Projects</button><button id="new">+ New brief</button><button id="help">How it works</button></div></div></header>
+<dialog id="guide"><h2>How it works</h2><p>Paste one request and review it locally. Select a quote to find the original wording. Choose between conflicting instructions only after checking with your client.</p><p>Edit a decision and set its status to Confirmed to remove the question. Projects autosave in this browser. Use Projects to reopen or delete them. Copy your brief to keep a separate backup.</p><form method="dialog"><button>Got it</button></form></dialog>
+<dialog id="library" aria-labelledby="libraryTitle">
+<div class="bar"><h2 id="libraryTitle">Project history</h2><form method="dialog"><button>Close</button></form></div>
+<p>Saved in this browser on this device. Clearing site data removes your projects.</p>
+<div id="recent"></div>
+</dialog>
 <main>
 <div class="intro"><h1>Brief studio<span>.</span></h1>Turn a client message into a clear, editable project brief.</div>
+<div class="identity bar"><input id="title" aria-label="Project name" maxlength="80" placeholder="Untitled project"><small id="saved" role="status">Local autosave</small></div>
 <section class="source">
 <div class="bar"><label for="request"><b>Client request</b></label><button id="sample">Try example ↗</button></div>
 <textarea id="request" maxlength="8000" placeholder="Paste a client email, chat or project request here…"></textarea>

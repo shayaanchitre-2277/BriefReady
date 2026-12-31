@@ -71,3 +71,18 @@ progress{width:100%;accent-color:var(--accent);height:12px}
 #tasks label{cursor:pointer}
 @media(max-width:1100px){[role=tab] span{display:block;width:fit-content;margin:auto}#outputs [role=tab]{font-size:13px}}
 @media(max-width:480px){[role=tablist]{display:grid;grid-template-columns:1fr 1fr}[role=tab] span{display:inline}#draft .bar{flex-wrap:wrap}}
+.tools{display:flex;align-items:center;gap:8px}
+#new{background:var(--accent);color:white}
+.identity{grid-column:1/-1;margin:0 0 18px;gap:12px}
+#title{min-width:0;flex:1;max-width:465px;font:600 18px "Segoe UI",sans-serif;background:transparent;color:var(--ink);border:1px solid transparent;border-bottom-color:#cbc9e1;padding:8px 4px}
+#title:hover,#title:focus{background:white;border-radius:8px;border-color:var(--line)}
+#saved{color:#13624a;font-weight:600}
+#saved::before{content:"";display:inline-block;width:8px;height:8px;background:currentColor;border-radius:50%;margin-right:7px}
+#saved.warning{color:#912817}
+#library{width:min(94%,550px);max-height:86vh}
+#library p,.project small{color:var(--muted);font-size:14px}
+.project{display:flex;align-items:center;border-top:1px solid var(--line);padding:12px 0;gap:8px}
+.project button:first-child{flex:1;min-width:0;overflow-wrap:anywhere;background:#f7f6ff;text-align:left;font-size:16px}
+.project small{display:block;margin-top:6px;font-weight:400}
+.project button:last-child{background:white;color:#962e32}
+@media(max-width:650px){header .bar{flex-wrap:wrap}.tools{width:100%;justify-content:space-between}.identity{flex-wrap:wrap}#title{font-size:16px}#saved{font-size:12px}}
