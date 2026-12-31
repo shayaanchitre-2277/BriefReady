@@ -15,13 +15,14 @@ article{padding:16px 0;border-top:1px solid #eee}span{display:inline-block;paddi
 .Confirmed{background:#d5f3df}.Unclear,mark{background:#ffebbb}p{white-space:pre-wrap;overflow-wrap:anywhere}
 @media(min-width:800px){main{display:grid;grid-template-columns:4fr 5fr;gap:22px;align-items:start}h1{grid-column:1/-1}section:first-of-type{position:sticky;top:20px}}
 </style><link rel="stylesheet" href="style.css">
-<header><strong>◩ BriefReady</strong><small>Local review · Private to this tab</small></header>
+<header><strong>◩ BriefReady</strong><small>Local review · AI only with consent</small></header>
 <main>
 <h1>What did the client agree to?</h1>
 <section><label for="request"><b>Client request</b></label>
 <textarea id="request" placeholder="Paste a client message here…"></textarea>
 <button id="sample">Try example</button> <button id="run">Review request →</button>
-<p id="source"></p></section>
+<p><button id="ai">Review with OpenAI</button></p><small id="notice" role="status"></small></section>
 <section><b>Editable brief</b><small id="count"></small><div id="results" aria-live="polite">Paste a request to see the wording behind each decision.</div><div hidden id="outputs"><b>Delivery checklist</b><div id="tasks"></div><h3>Client questions</h3><ol id="questions"></ol><button id="brief">Copy brief</button><button id="ask">Copy questions</button></div></section>
 </main>
 <script src="review.js"></script><script src="app.js"></script></html>
+

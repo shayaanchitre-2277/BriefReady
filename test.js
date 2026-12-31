@@ -6,3 +6,7 @@ assert.equal(conflict.status,'Unclear')
 assert.deepEqual(conflict.choices.map(i=>i.excluded),[true,false])
 assert(!items.some(i=>i.status==='Confirmed'))
 assert(review('No payments. Add a menu.').some(i=>i.quote==='Add a menu' && !i.excluded))
+const {validate}=require('./server')
+const fact={field:'Deliverable',quote:'Build a logo',value:'Logo',status:'Confirmed'}
+assert.throws(()=>validate('Build a website',{items:[fact]}))
+assert.equal(validate('Build a logo',{items:[fact]})[0].value,'Logo')

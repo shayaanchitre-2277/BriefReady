@@ -107,6 +107,7 @@ function start(data){
 }
 $('run').onclick=()=>{
   if(!input.value.trim()) return input.focus()
+  notice.textContent='Local rules · Verify the draft.'
   start(review(input.value))
 }
 $('sample').onclick=()=>{
@@ -128,4 +129,24 @@ async function copy(button,text){
 }
 $('brief').onclick=()=>copy($('brief'),items.map(i=>i.field+' · '+i.status+': '+(['Confirmed','Excluded'].includes(i.status)?i.value:'To be confirmed')).join('\n'))
 $('ask').onclick=()=>copy($('ask'),Array.from($('questions').children,n=>n.textContent).join('\n'))
+
+$('ai').onclick=async()=>{
+  const text=input.value
+  if(!text.trim()) return input.focus()
+  if(!confirm('Send the request above to OpenAI for analysis? Remove private details first.')) return
+  $('ai').disabled=true
+  $('notice').textContent='Reviewing with OpenAI…'
+  try{
+    const response=await fetch('/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})})
+    if(response.status===503) throw Error('AI key missing on server. Use Review request for local analysis.')
+    if(!response.ok) throw Error()
+    const data=await response.json()
+    if(text===input.value){
+      start(data)
+      $('notice').textContent='OpenAI draft · Check each quote before sharing.'
+    }else $('notice').textContent='Request changed. Run again.'
+  }catch(error){
+    $('notice').textContent=error.message.startsWith('AI key')?error.message:'AI unavailable. Retry or run a local review.'
+  }finally{$('ai').disabled=false}
+}
 

@@ -30,3 +30,4 @@ function resolvePayments(items){
 }
 if (typeof module !== 'undefined') module.exports = review
 
+review.resolvePayments = resolvePayments
