@@ -336,7 +336,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 pdfmake browser bundle | dependency notices
 Source: pdfmake.min.js.map, npm distributions and upstream source maps.
-Versions identify matching source or reference package releases. The upstream bundle lacks a complete build lock. For @foliojs-fork/fontkit and @foliojs-fork/linebreak the transpiled code does not fully match and the listed releases are reference versions.
+Verification: pdfmake 0.2.20, build/pdfmake.min.js.map. For both packages below,
+npm release tarballs were checked against package-lock.json SHA-512 digests.
+Reproduced the compiled modules with brfs 2.0.2 and Babel 7.27.1,
+preset-env 7.27.2 (IE 11, loose mode, modules false, core-js 3.0 usage),
+CommonJS transform 7.27.1 and dependencies available on 9 May 2025.
+Compared token types and values, ignoring whitespace and comments.
+@foliojs-fork/fontkit 1.9.2 (MIT): index.js matched, including three embedded tries.
+@foliojs-fork/linebreak 1.1.2 (MIT): classes.js, pairs.js and linebreaker.js matched,
+including classes.trie. Source: https://github.com/bpampuch/pdfmake/blob/0.2.20/webpack.config.js
+These checks establish source equivalence. The original build has no full lockfile.
 
 core-js 3.19.0
 Copyright (c) 2014-2021 Denis Pushkarev
