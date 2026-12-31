@@ -1,0 +1,448 @@
+const $ = id => document.getElementById(id)
+const input = $('request')
+const prompts = {
+  Deliverable:'What exactly should we deliver, and in what quantity?',
+  Features:'Which features must be available at launch?',
+  Deadline:'What exact date should we plan for delivery?',
+  'Content owner':'Who will supply the copy and images, and when?',
+  Design:'Which visual references should we follow?',
+  'Acceptance criteria':'What checks must pass before you sign off?'
+}
+let items = []
+function element(tag, text, parent){
+  const node = document.createElement(tag)
+  node.textContent = text
+  parent.append(node)
+  return node
+}
+function action(parent, label, handler){
+  const button = element('button',label,parent)
+  button.onclick = handler
+  return button
+}
+function render(data){
+
+  items = data
+  $('export').hidden=false
+  items.sort((a,b)=>Number(!!b.choices)-Number(!!a.choices))
+  $('results').replaceChildren()
+  $('outputs').hidden = false
+  for(const item of items){
+    const row = element('article','',$('results'))
+    const status = element('select','',row)
+    status.setAttribute('aria-label',item.field+' status')
+    for(const name of ['Confirmed','Unclear','Missing','Excluded']){
+      status.add(new Option(name,name,false,item.status===name))
+    }
+    element('b',item.field,row)
+    if(item.choices){
+      element('p','Conflicting instructions · Choose the current scope',row)
+      for(const choice of item.choices){
+        action(row,choice.quote,()=>{
+          item.answer=''
+          item.value=edit.value=choice.quote
+          item.status=status.value=choice.excluded?'Excluded':'Confirmed'
+          item.done=false
+          sync()
+          saveProject()
+        }).className='quote'
+      }
+    }
+    if(item.quote){
+      action(row,'“'+item.quote+'”',()=>{
+        input.focus()
+        const start = input.value.indexOf(item.quote)
+        input.setSelectionRange(start,start+item.quote.length)
+      }).className='quote'
+    }
+    const edit = element('input','',row)
+    edit.placeholder='Add a decision or client answer'
+    edit.value=item.value
+    edit.setAttribute('aria-label',item.field+' decision')
+    const note = element('small','',row)
+    function sync(refresh=true){
+      note.textContent = item.value!==item.original ? 'Edited by you' : ''
+      if(!item.value.trim() && ['Confirmed','Excluded'].includes(item.status)){
+        status.value=item.status='Missing'
+      }
+      status.className=item.status
+      if(refresh) outputs()
+    }
+    edit.oninput=()=>{
+      item.answer=''
+      item.value=edit.value
+      item.done=false
+      sync()
+    }
+    status.onchange=()=>{
+      item.status=status.value
+      item.done=false
+      sync()
+    }
+    sync(false)
+  }
+
+  outputs()
+}
+const tabs = Array.from(document.querySelectorAll('[role=tab]'))
+function activate(tab){
+  if(!restoring && activeId) rememberTab(tab.id)
+  for(const button of tabs){
+    const active = button===tab
+    button.setAttribute('aria-selected',String(active))
+    button.tabIndex=active?0:-1
+    $(button.getAttribute('aria-controls')).hidden=!active
+  }
+}
+tabs.forEach((tab,index)=>{
+  tab.onclick=()=>activate(tab)
+  tab.onkeydown=event=>{
+    const next={ArrowRight:index+1,ArrowLeft:index-1,Home:0,End:tabs.length-1}[event.key]
+    if(next===undefined) return
+    event.preventDefault()
+    const target=tabs[(next+tabs.length)%tabs.length]
+    activate(target)
+    target.focus()
+  }
+})
+const pending = item=>['Missing','Unclear'].includes(item.status)
+function questionFor(item){
+  return review.clarification(item) || prompts[item.field] || 'Could you clarify '+item.field+'?'
+}
+function updateProgress(){
+  const total=$('tasks').querySelectorAll('input').length
+  const completed=$('tasks').querySelectorAll(':checked').length
+  $('progress').hidden=!total
+  $('progress').max=total || 1
+  $('progress').value=completed
+  $('tasksTab').querySelector('span').textContent=completed+'/'+total
+}
+function outputs(){
+  const questions=$('questions'), draft=$('decisions')
+
+  questions.replaceChildren()
+  draft.replaceChildren()
+
+  for(const [index,item] of items.entries()){
+    if(!pending(item)) continue
+    const row=element('li','',questions)
+    element('b',questionFor(item),row)
+    const answer=element('input','',row)
+    answer.placeholder='Record the client’s answer'
+    answer.setAttribute('aria-label',item.field+' answer')
+    answer.value=item.answer || ''
+    const confirmAnswer=action(row,'Confirm answer',()=>apply('Confirmed'))
+    const exclude=action(row,'Exclude',()=>apply('Excluded'))
+    function validateAnswer(){
+      item.answer=answer.value
+      confirmAnswer.disabled=exclude.disabled=!answer.value.trim()
+    }
+    answer.oninput=validateAnswer
+    validateAnswer()
+    function apply(status){
+      item.value=answer.value.trim()
+      item.status=status
+      item.done=false
+      render(items)
+      saveProject()
+      const remaining=questions.querySelectorAll('input')
+      const target=remaining[Math.min(remaining.length-1,position)] || $('questionsTab')
+      target.focus()
+    }
+    const position=questions.children.length-1
+    if(item.choices) action(row,'Compare instructions',()=>{
+      activate($('reviewTab'))
+      $('results').children[index].querySelector('button').focus()
+    })
+  }
+  updateTasks()
+  const open=questions.children.length
+  for(const [status,title] of [['Confirmed','In scope'],['Excluded','Out of scope'],['Pending','To be confirmed']]){
+    const group=items.filter(i=>pending(i)?status==='Pending':i.status===status)
+    if(!group.length) continue
+    element('h3',title,draft)
+    for(const item of group){
+      const label=element('label',item.field,draft)
+      if(pending(item)){
+        action(label,'Answer question →',()=>{
+          activate($('questionsTab'))
+          questions.children[items.filter(pending).indexOf(item)].querySelector('input').focus()
+        })
+        continue
+      }
+      const edit=element('textarea','',label)
+      edit.rows=2
+      edit.value=item.value
+      edit.onblur=()=>{
+        if(!edit.value.trim()) edit.value=item.value
+      }
+      edit.oninput=()=>{
+        if(!edit.value.trim()) return
+        item.answer=''
+        item.value=edit.value.trim()
+        item.done=false
+        const row=$('results').children[items.indexOf(item)]
+        row.querySelector('input').value=item.value
+        row.querySelector('small').textContent='Edited by you'
+        updateTasks()
+      }
+    }
+  }
+
+  if(!open) questions.textContent='All decisions reviewed.'
+  $('ask').disabled=!open
+  $('count').textContent=open+' open question'+(open===1?'':'s')
+  $('questionsTab').querySelector('span').textContent=open
+  $('reviewTab').querySelector('span').textContent=items.length
+}
+function start(data){
+  preserveReview()
+  activate($('reviewTab'))
+  render(data.map(i=>{
+    const value=i.value || i.quote || ''
+    return {...i,value,original:value,status:i.excluded?'Excluded':i.status}
+  }))
+  saveProject()
+}
+$('run').onclick=()=>{
+  if(!input.value.trim()) return input.focus()
+  $('notice').textContent='Local rules · Verify the draft.'
+  start(review(input.value))
+}
+$('sample').onclick=()=>{
+  if(input.value.trim() && !newProject()) return
+  input.value="We need a bakery website with a menu and an enquiry form. No online payments for launch. We'll send the photos. Could we go live next Friday? Maybe add ordering later. Actually we need UPI on day one."
+  input.dispatchEvent(new Event('input'))
+  $('run').click()
+}
+function preserveReview(){
+  if(restoring || !items.length) return
+  activeId=null
+  const title=$('title')
+  title.value=(title.value.trim() || 'Untitled project').slice(0,69)+' · Revision'
+  $('notice').textContent='Previous review saved in Projects. Editing a new revision.'
+}
+input.oninput=()=>{
+  $('notice').textContent=''
+  preserveReview()
+  activate($('reviewTab'))
+  items=[]
+  $('export').hidden=true
+  $('pdfStatus').textContent=''
+  $('outputs').hidden=true
+  $('results').textContent='Review the updated request to refresh findings.'
+  $('count').textContent=''
+}
+async function copy(button,text){
+  try{
+    await navigator.clipboard.writeText(text)
+    const old=button.textContent
+    button.textContent='Copied ✓'
+    setTimeout(()=>button.textContent=old,1500)
+  }catch{prompt('Copy this text',text)}
+}
+$('brief').onclick=()=>copy($('brief'),items.map(i=>i.field+' · '+i.status+': '+(['Confirmed','Excluded'].includes(i.status)?i.value:'To be confirmed')).join('\n'))
+$('ask').onclick=()=>copy($('ask'),items.filter(pending).map(questionFor).join('\n'))
+
+$('ai').onclick=async()=>{
+  const requestVersion=version
+  const text=input.value
+  if(!text.trim()) return input.focus()
+  if(!confirm('Send the request above to Gemini for analysis? Free-tier inputs may be used for training. Use synthetic or public data only.')) return
+  $('ai').disabled=true
+  $('notice').textContent='Reviewing with Gemini…'
+  try{
+    const response=await fetch('/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})})
+    if(response.status===429) throw Error('AI quota reached. Use local review.')
+    if(response.status===503) throw Error('AI key missing on server. Use Review request for local analysis.')
+    if(!response.ok) throw Error()
+    const data=await response.json()
+    if(requestVersion!==version) return
+    if(text===input.value){
+      start(data)
+      $('notice').textContent='Gemini draft · Check each quote before sharing.'
+    }else $('notice').textContent='Request changed. Run again.'
+  }catch(error){
+    if(version!==requestVersion) return
+    $('notice').textContent=error.message.startsWith('AI ')?error.message:'AI unavailable. Retry or run a local review.'
+  }finally{$('ai').disabled=false}
+}
+
+
+input.addEventListener('input',()=>{
+  $('length').textContent=input.value.length+' / 8,000'
+})
+$('help').onclick=()=>$('guide').showModal()
+
+
+
+
+function updateTasks(){
+  const tasks=$('tasks'), seen=new Set()
+  tasks.replaceChildren()
+  for(const item of items){
+    if(item.status==='Confirmed' && ['Deliverable','Features'].includes(item.field) && !seen.has(item.value)){
+      seen.add(item.value)
+      const label=element('label','',tasks)
+      const box=document.createElement('input')
+      box.type='checkbox'
+      box.checked=!!item.done
+      box.onchange=()=>{
+        item.done=box.checked
+        updateProgress()
+      }
+      label.append(box,item.value)
+    }
+  }
+
+  updateProgress()
+
+  if(!tasks.children.length) tasks.textContent='Confirm a deliverable or feature in Review to add it here.'
+}
+
+// One record per project keeps a keystroke from rewriting the entire library.
+const prefix='briefready:project:1:'
+const currentKey='briefready:current:1'
+const welcome=$('results').cloneNode(true)
+let activeId=null
+let restoring=false
+let version=0
+function failure(){
+  $('saved').textContent='Not saved · Copy your work'
+  $('saved').classList.add('warning')
+}
+function rememberTab(tab){
+  try{
+    localStorage.setItem(currentKey,JSON.stringify({id:activeId,tab}))
+  }catch{failure()}
+}
+function readProject(id){
+  const project=JSON.parse(localStorage.getItem(prefix+id))
+  if(!project || typeof project.text!=='string' || !Array.isArray(project.items)) return null
+  return project
+}
+function saveProject(){
+  if(restoring) return
+  version++
+  if(!activeId && !input.value.trim() && !$('title').value.trim()) return
+  activeId ||= crypto.randomUUID()
+  const tab=tabs.find(t=>t.getAttribute('aria-selected')==='true').id
+  const project={id:activeId,title:$('title').value,text:input.value,items,tab,updated:Date.now()}
+  try{
+    localStorage.setItem(prefix+activeId,JSON.stringify(project))
+    $('saved').classList.remove('warning')
+    $('saved').textContent='Saved locally'
+    rememberTab(tab)
+  }catch{failure()}
+}
+function loadProject(project,tab){
+  restoring=true
+  version++
+  activeId=project?.id || null
+  $('title').value=project?.title || ''
+  input.value=project?.text || ''
+  input.dispatchEvent(new Event('input'))
+  if(project?.items.length){
+    render(project.items)
+    activate(tabs.find(t=>t.id===(tab || project.tab)) || tabs[0])
+  }else if(!input.value){
+    $('results').replaceChildren(...welcome.cloneNode(true).childNodes)
+  }
+  restoring=false
+  $('saved').textContent=project?'Saved locally':'Local autosave'
+  $('saved').classList.remove('warning')
+  rememberTab(tabs.find(t=>t.getAttribute('aria-selected')==='true').id)
+}
+function newProject(){
+  if($('saved').classList.contains('warning') && !confirm('This draft could not be saved. Leave it anyway?')) return false
+  loadProject(null)
+  input.focus()
+  return true
+}
+function historyList(){
+  const list=$('recent')
+  list.replaceChildren()
+  const projects=[]
+  try{
+    for(const key of Object.keys(localStorage).filter(k=>k.startsWith(prefix))){
+      const project=readProject(key.slice(prefix.length))
+      if(project) projects.push(project)
+    }
+  }catch{
+    element('p','Some projects could not be read. Check browser storage.',list)
+    failure()
+    return
+  }
+  projects.sort((a,b)=>b.updated-a.updated)
+  if(!projects.length) element('p','Start typing a request to save your first project.',list)
+  for(const project of projects){
+    const row=element('div','',list)
+    row.className='project'
+    const name=project.title.trim() || project.text.trim().slice(0,64) || 'Untitled project'
+    const open=action(row,name,()=>{
+      if($('saved').classList.contains('warning') && !confirm('Leave the unsaved draft?')) return
+      $('library').close()
+      loadProject(project)
+      $('title').focus()
+    })
+    const count=project.items.filter(pending).length
+    const summary=project.items.length?count+' unresolved':'Draft'
+    element('small',(project.id===activeId?'Current · ':'')+summary+' · '+new Date(project.updated).toLocaleString(),open)
+    action(row,'Delete',()=>{
+      if(!confirm('Permanently delete “'+name+'” from this browser?')) return
+      try{
+        localStorage.removeItem(prefix+project.id)
+        if(activeId===project.id) loadProject(null)
+        historyList()
+      }catch{failure()}
+    })
+  }
+}
+$('history').onclick=()=>{
+  historyList()
+  $('library').showModal()
+}
+$('new').onclick=newProject
+$('clear').onclick=newProject
+document.querySelector('main').addEventListener('input',saveProject)
+document.querySelector('main').addEventListener('change',saveProject)
+try{
+  const last=JSON.parse(localStorage.getItem(currentKey))
+  if(last?.id) loadProject(readProject(last.id),last.tab)
+}catch{failure()}
+
+function loadScript(src){
+  return new Promise((resolve,reject)=>{
+    const script=document.createElement('script')
+    script.src=src
+    script.onload=resolve
+    script.onerror=reject
+    document.head.append(script)
+  })
+}
+$('export').onclick=async()=>{
+  const button=$('export')
+  const title=$('title').value.trim() || 'Project brief'
+  const snapshot=items.map(i=>({...i,prompt:pending(i)?questionFor(i):null}))
+  if(snapshot.some(i=>['Confirmed','Excluded'].includes(i.status) && !i.value.trim())){
+    $('pdfStatus').textContent='Fill in empty decisions before exporting.'
+    return
+  }
+  button.disabled=true
+  $('pdfStatus').textContent='Preparing PDF…'
+  try{
+    if(!window.pdfMake) await loadScript('/pdfmake.min.js')
+    if(!window.pdfMake.vfs) await loadScript('/vfs_fonts.js')
+    const filename=title.replace(/[<>:"/\\|?*]/g,'-')+' - Brief.pdf'
+    await new Promise((resolve,reject)=>{
+      const timeout=setTimeout(()=>reject(Error()),30000)
+      window.pdfMake.createPdf(clientDocument(title,snapshot)).download(filename,()=>{
+        clearTimeout(timeout)
+        resolve()
+      })
+    })
+    $('pdfStatus').textContent='PDF ready'
+  }catch{
+    $('pdfStatus').textContent='Export failed. Check the local server and retry.'
+  }finally{button.disabled=false}
+}
