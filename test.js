@@ -1,0 +1,8 @@
+const assert = require('node:assert/strict')
+const review = require('./review')
+const items = review('No online payments for launch. Actually we need UPI on day one.')
+const conflict = items.find(i=>i.choices)
+assert.equal(conflict.status,'Unclear')
+assert.deepEqual(conflict.choices.map(i=>i.excluded),[true,false])
+assert(!items.some(i=>i.status==='Confirmed'))
+assert(review('No payments. Add a menu.').some(i=>i.quote==='Add a menu' && !i.excluded))

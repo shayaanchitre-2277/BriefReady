@@ -32,6 +32,17 @@ function render(data){
       status.add(new Option(name,name,false,item.status===name))
     }
     element('b',item.field,row)
+    if(item.choices){
+      element('p','Conflicting instructions · Choose the current scope',row)
+      for(const choice of item.choices){
+        action(row,choice.quote,()=>{
+          item.value=edit.value=choice.quote
+          item.status=status.value=choice.excluded?'Excluded':'Confirmed'
+          item.done=false
+          sync()
+        }).className='quote'
+      }
+    }
     if(item.quote){
       action(row,'“'+item.quote+'”',()=>{
         input.focus()
@@ -99,7 +110,7 @@ $('run').onclick=()=>{
   start(review(input.value))
 }
 $('sample').onclick=()=>{
-  input.value="We need a bakery website with a menu and an enquiry form. No online payments for launch. We'll send the photos. Could we go live next Friday? Maybe add ordering later."
+  input.value="We need a bakery website with a menu and an enquiry form. No online payments for launch. We'll send the photos. Could we go live next Friday? Maybe add ordering later. Actually we need UPI on day one."
   $('run').click()
 }
 input.oninput=()=>{
@@ -117,3 +128,4 @@ async function copy(button,text){
 }
 $('brief').onclick=()=>copy($('brief'),items.map(i=>i.field+' · '+i.status+': '+(['Confirmed','Excluded'].includes(i.status)?i.value:'To be confirmed')).join('\n'))
 $('ask').onclick=()=>copy($('ask'),Array.from($('questions').children,n=>n.textContent).join('\n'))
+

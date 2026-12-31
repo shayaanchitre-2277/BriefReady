@@ -18,7 +18,15 @@ function review(text) {
     }
     if (!findings.some(item => item.field === field)) findings.push({field, status:'Missing'})
   }
-  return findings
+  return resolvePayments(findings)
+}
+function resolvePayments(items){
+  const payments = items.filter(i=>i.field==='Features' && /\b(upi|payments?|checkout)\b/i.test(i.quote) && i.status==='Confirmed')
+  if(!payments.some(i=>i.excluded) || !payments.some(i=>!i.excluded)) return items
+  return [...items.filter(i=>!payments.includes(i)),{
+    field:'Features',status:'Unclear',choices:payments,
+    question:'Should we accept online payments at launch, or leave them out?'
+  }]
 }
 if (typeof module !== 'undefined') module.exports = review
 
