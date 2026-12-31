@@ -1,4 +1,8 @@
 {
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test.js && node ai-test.js"
+  },
   "dependencies": {
     "pdfmake": "^0.2.20"
   }

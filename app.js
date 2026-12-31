@@ -196,6 +196,7 @@ function outputs(){
   $('reviewTab').querySelector('span').textContent=items.length
 }
 function start(data){
+  preserveReview()
   activate($('reviewTab'))
   render(data.map(i=>{
     const value=i.value || i.quote || ''
@@ -214,7 +215,16 @@ $('sample').onclick=()=>{
   input.dispatchEvent(new Event('input'))
   $('run').click()
 }
+function preserveReview(){
+  if(restoring || !items.length) return
+  activeId=null
+  const title=$('title')
+  title.value=(title.value.trim() || 'Untitled project').slice(0,69)+' · Revision'
+  $('notice').textContent='Previous review saved in Projects. Editing a new revision.'
+}
 input.oninput=()=>{
+  $('notice').textContent=''
+  preserveReview()
   activate($('reviewTab'))
   items=[]
   $('export').hidden=true
@@ -261,7 +271,6 @@ $('ai').onclick=async()=>{
 
 input.addEventListener('input',()=>{
   $('length').textContent=input.value.length+' / 8,000'
-  $('notice').textContent=''
 })
 $('help').onclick=()=>$('guide').showModal()
 

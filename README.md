@@ -8,10 +8,16 @@ Run node ai-test.js for offline checks. Explicitly running node --use-system-ca 
 
 ## Project history
 
-Use + New brief for a separate client request. Projects lists recent drafts and reviews by last edit. Selecting a project restores its decisions, draft answers, tasks and tab. Editing a reviewed source resets its findings, so start a new brief to keep both versions.
+Use + New brief for a separate client request. Projects lists recent drafts and reviews by last edit. Selecting a project restores its decisions, draft answers, tasks and tab. Editing a reviewed request or running another review creates a revision. Reopen the previous version in Projects to recover decisions and checklist progress.
 
 Autosave uses localStorage on the current origin. Use the same browser profile, hostname and port to resume. Other users of that profile can read the projects. Clearing site data or ending private browsing can erase them. Copy important work separately. If storage is unavailable, the save indicator warns you.
 
 
 ## Client PDF
 Name the project, verify decisions, update delivery progress, then select Download PDF. The browser loads pdfmake and embedded Roboto from the local server on demand. Check the exported scope before sharing. Unconfirmed drafts and raw source messages are omitted, but wording used in decisions is shared.
+
+## Final-round demo
+
+Use Node 22 and npm ci. Run npm test for offline regression and HTTP fixture tests. Start with npm start. For a public Node host set PUBLIC_DEMO=true in the host environment before starting. The server uses the supplied PORT, hides Gemini, skips the private .env file and rejects review API calls. Deploy without keys. Use HTTPS for clipboard and project IDs. Browser storage is specific to each origin.
+
+Try example, inspect the two payment quotes, select the client's preferred option, then open the checklist and mark a task complete. Show the remaining questions and export the client PDF. Edit the request and reopen the previous review from Projects to demonstrate recovery.

@@ -28,3 +28,9 @@ assert(exported.includes('Which date?'))
 assert(exported.includes('Animation'))
 assert(exported.includes('[x]  Complete'))
 assert(!exported.includes('[  ]  Open'))
+
+for(const feature of ['login','menu']){
+  const result=review('Include a '+feature+'. Do not include a '+feature+'.')
+  assert.equal(result.find(i=>i.choices).choices.length,2)
+}
+assert.equal(review('Include a menu?').find(i=>i.field==='Features').status,'Unclear')

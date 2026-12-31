@@ -86,13 +86,17 @@ for(const name of ['pdfmake.min.js','vfs_fonts.js']){
   files['/'+name]='node_modules/pdfmake/build/'+name
 }
 files['/export.js']='export.js'
+const publicDemo=process.env.PUBLIC_DEMO==='true'
 const server=http.createServer(async(req,res)=>{
   if(Object.hasOwn(files,req.url)){
     const file=files[req.url]
     res.setHeader('Content-Type',({'html':'text/html','css':'text/css','js':'text/javascript'})[file.split('.').at(-1)]+'; charset=utf-8')
+    if(publicDemo && file==='index.html'){
+      return res.end(fs.readFileSync(__dirname+'/index.html','utf8').replace(/<details>.*?id="ai".*?<\/details>/s,'<button id="ai" hidden></button>'))
+    }
     return res.end(fs.readFileSync(__dirname+'/'+file))
   }
-  if(req.url!=='/review'||req.method!=='POST'||req.headers['content-type']!=='application/json') return res.writeHead(404).end()
+  if(publicDemo || req.url!=='/review'||req.method!=='POST'||req.headers['content-type']!=='application/json') return res.writeHead(404).end()
   if(!process.env.GEMINI_API_KEY) return res.writeHead(503).end()
   try{
     let body=''
@@ -107,7 +111,7 @@ const server=http.createServer(async(req,res)=>{
   }catch(error){res.writeHead(error.status===429?429:502).end()}
 })
 if(require.main===module) {
-  if(fs.existsSync(__dirname+"/.env")) process.loadEnvFile(__dirname+"/.env")
-  server.listen(Number(process.env.PORT || 4188),'127.0.0.1')
+  if(!publicDemo && fs.existsSync(__dirname+"/.env")) process.loadEnvFile(__dirname+"/.env")
+  server.listen(Number(process.env.PORT || 4188),publicDemo?'0.0.0.0':'127.0.0.1')
 }
 module.exports={validate,server,analyze}

@@ -1,6 +1,6 @@
 function review(text) {
   const findings = []
-  const clauses = text.split(/[.!?;\n]+|,\s+|\s+but\s+/i).map(s => s.trim()).filter(Boolean)
+  const clauses = text.split(/[.!;\n]+|,\s+|\s+but\s+/i).map(s => s.trim()).flatMap(s=>s.match(/[^?]+[?]?/g) || []).map(s=>s.trim()).filter(Boolean)
   const fields = [
     ['Deliverable', /\b(website|site|app|logo|dashboard|brochure|video|poster|landing page)\b/i],
     ['Features', /\b(menu|form|ordering|payments?|upi|login|checkout|booking|search|cart|gallery)\b/i],
@@ -11,9 +11,9 @@ function review(text) {
   ]
   for (const [field, pattern] of fields) {
     for (const quote of clauses.filter(s => pattern.test(s))) {
-      const excluded = /\b(no|without|exclude|avoid|don't need)\b/i.test(quote)
+      const excluded = /\b(no|without|exclude|avoid|do not include|don't include|don't need)\b/i.test(quote)
       const vague = /\b(maybe|can we|could|possibly|later|might|asap|soon|quickly|next monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow)\b/i.test(quote)
-      const unclear = vague || field === 'Design' || (field === 'Deadline' && !/\d/.test(quote))
+      const unclear = quote.endsWith('?') || vague || field === 'Design' || (field === 'Deadline' && !/\d/.test(quote))
       const parts = quote.split(/ with /i)
       const value = parts.length===2 && /website|app|site/i.test(parts[0]) && fields[1][1].test(parts[1])
         ? (field==='Features' ? parts[1] : field==='Deliverable' ? parts[0] : quote)
@@ -21,6 +21,14 @@ function review(text) {
       findings.push({field, quote, value, status: unclear ? 'Unclear' : 'Confirmed', excluded})
     }
     if (!findings.some(item => item.field === field)) findings.push({field, status:'Missing'})
+  }
+  for(const [feature,pattern] of [['login',/\blogin\b/i],['menu',/\bmenu\b/i]]){
+    const matches=findings.filter(i=>i.field==='Features' && i.status==='Confirmed' && pattern.test(i.quote))
+    if(matches.some(i=>i.excluded) && matches.some(i=>!i.excluded)){
+      for(const item of matches) findings.splice(findings.indexOf(item),1)
+      findings.push({field:'Features',status:'Unclear',choices:matches,
+        question:'Should we include '+feature+' at launch or leave it out?'})
+    }
   }
   return resolvePayments(findings)
 }
