@@ -35,3 +35,21 @@ function resolvePayments(items){
 if (typeof module !== 'undefined') module.exports = review
 
 review.resolvePayments = resolvePayments
+
+// One client-facing question for the workspace, clipboard and PDF.
+review.clarification=function(item){
+  const choices=item.choices?.map(c=>c.quote).filter(Boolean)
+  if(choices?.length) return (item.question || 'Which instruction should we follow?')+' '+choices.map(q=>'“'+q+'”').join(' or ')
+  const evidence=(item.quote || item.original || item.value || '').trim()
+  if(!evidence) return null
+  const subject='“' + evidence.replace(/[.!?]$/,'') + '”'
+  const questions={
+    Deliverable:'What should we deliver for '+subject+', and in what quantity?',
+    Features:subject+' — should we include this at launch or defer it?',
+    Deadline:subject+' — what exact delivery date should we use?',
+    'Content owner':'Who will supply the materials mentioned in '+subject+', and when?',
+    Design:'Which reference best illustrates '+subject+'?',
+    'Acceptance criteria':'What would count as passing this requirement: '+subject+'?'
+  }
+  return questions[item.field] || 'Could you clarify '+subject+'?'
+}

@@ -69,3 +69,20 @@ if(!process.argv.includes('--live')){
     }
   })
 }
+
+const clarify=require('./review').clarification
+const menu={field:'Features',quote:'Include a menu.',status:'Unclear'}
+assertAI.equal(validate(menu.quote,{items:[menu]}).find(i=>i.field==='Features').status,'Confirmed')
+for(const request of ['Maybe include a menu.', 'Include a menu?', 'Do not include a menu.']){
+  const result=validate(request,{items:[{...menu,quote:request}]})
+  assertAI.equal(result.find(i=>i.field==='Features').status,'Unclear')
+}
+for(const field of ['Features','Deadline','Deliverable','Content owner','Design','Acceptance criteria']){
+  assertAI(clarify({field,quote:'specific evidence'}).includes('specific evidence'))
+}
+assertAI.equal(clarify({field:'Design',status:'Missing'}),null)
+assertAI(clarify({choices:[{quote:'12 May'},{quote:'15 May'}]}).includes('15 May'))
+const adjacent=validate('Include a menu. Maybe add booking later.',{items:[
+  menu,{field:'Features',quote:'Maybe add booking later.',status:'Confirmed'}
+]})
+assertAI.deepEqual(adjacent.filter(i=>i.field==='Features').map(i=>i.status),['Confirmed','Unclear'])

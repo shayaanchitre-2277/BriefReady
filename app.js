@@ -107,7 +107,7 @@ tabs.forEach((tab,index)=>{
 })
 const pending = item=>['Missing','Unclear'].includes(item.status)
 function questionFor(item){
-  return item.question || prompts[item.field] || 'Could you clarify '+item.field+'?'
+  return review.clarification(item) || prompts[item.field] || 'Could you clarify '+item.field+'?'
 }
 function updateProgress(){
   const total=$('tasks').querySelectorAll('input').length
@@ -127,7 +127,6 @@ function outputs(){
     if(!pending(item)) continue
     const row=element('li','',questions)
     element('b',questionFor(item),row)
-    if(item.quote) element('p','“'+item.quote+'”',row)
     const answer=element('input','',row)
     answer.placeholder='Record the client’s answer'
     answer.setAttribute('aria-label',item.field+' answer')
