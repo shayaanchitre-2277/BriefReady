@@ -46,13 +46,15 @@ function render(data){
   items.sort((a,b)=>priority(a)-priority(b))
   $('results').replaceChildren()
   $('outputs').hidden = false
-  for(const item of items){
+  for(const [index,item] of items.entries()){
     const row = element('article','',$('results'))
+    const context=item.field+' '+(index+1)+' · '+(item.quote || item.question || item.status)
     const status = element('select','',row)
-    status.setAttribute('aria-label',item.field+' status')
+    status.setAttribute('aria-label',item.field+' status · '+context)
     for(const name of ['Confirmed','Unclear','Missing','Excluded']){
       status.add(new Option(name,name,false,item.status===name))
     }
+    row.setAttribute('aria-label',context)
     element('b',item.field,row)
     if(item.choices){
       element('p','Conflicting instructions · Choose the current scope',row)
@@ -62,7 +64,7 @@ function render(data){
           const start=input.value.indexOf(choice.quote)
           if(start>=0) input.setSelectionRange(start,start+choice.quote.length)
         }).className='quote'
-        action(row,'Use this decision',()=>{
+        const choose=action(row,'Use this decision',()=>{
           if(!confirm('Use this decision? '+choice.quote)) return
           item.answer=''
           item.value=edit.value=choice.quote
@@ -70,7 +72,9 @@ function render(data){
           item.done=false
           sync()
           saveProject()
-        }).className='quote'
+        })
+        choose.className='quote'
+        choose.setAttribute('aria-label','Use this decision: '+choice.quote)
       }
     }
     if(item.quote){
@@ -83,7 +87,7 @@ function render(data){
     const edit = element('input','',row)
     edit.placeholder='Add a decision or client answer'
     edit.value=item.value
-    edit.setAttribute('aria-label',item.field+' decision')
+    edit.setAttribute('aria-label',item.field+' decision · '+context)
     const note = element('small','',row)
     function sync(refresh=true){
       note.textContent = item.value!==item.original ? 'Edited by you' : ''
@@ -141,6 +145,7 @@ function updateProgress(){
   $('progress').max=total || 1
   $('progress').value=completed
   $('tasksTab').querySelector('span').textContent=completed+'/'+total
+  $('progress').setAttribute('aria-valuetext',completed+' of '+total+' complete')
 }
 function outputs(){
   const questions=$('questions'), draft=$('decisions')
@@ -151,13 +156,16 @@ function outputs(){
   for(const [index,item] of items.entries()){
     if(!pending(item)) continue
     const row=element('li','',questions)
-    element('b',questionFor(item),row)
+    const question=element('b',questionFor(item),row)
+    question.id='prompt-'+index
     const answer=element('input','',row)
+    answer.setAttribute('aria-describedby',question.id)
     answer.placeholder='Record the client’s answer'
-    answer.setAttribute('aria-label',item.field+' answer')
+    answer.setAttribute('aria-label',item.field+' answer '+(index+1))
     answer.value=item.answer || ''
     const confirmAnswer=action(row,'Confirm answer',()=>apply('Confirmed'))
     const exclude=action(row,'Exclude',()=>apply('Excluded'))
+    for(const button of [confirmAnswer,exclude]) button.setAttribute('aria-describedby',question.id)
     function validateAnswer(){
       answer.setCustomValidity('')
       item.answer=answer.value
@@ -242,6 +250,7 @@ function start(data){
     return {...i,value,done,original:value,status:i.excluded?'Excluded':i.status}
   }))
   saveProject()
+  $('reviewTab').focus({preventScroll:true})
 }
 $('run').onclick=()=>{
   if(!input.value.trim()) return input.focus()
@@ -425,6 +434,8 @@ function historyList(){
     const row=element('div','',list)
     row.className='project'
     const name=project.title.trim() || project.text.trim().slice(0,64) || 'Untitled project'
+    row.setAttribute('role','group')
+    row.setAttribute('aria-label',name)
     const open=action(row,name,()=>{
       if($('saved').classList.contains('warning') && !confirm('Leave the unsaved draft?')) return
       $('library').close()
@@ -434,7 +445,7 @@ function historyList(){
     const count=project.items.filter(pending).length
     const summary=project.items.length?count+' unresolved':'Draft'
     element('small',(project.id===activeId?'Current · ':'')+summary+' · '+new Date(project.updated).toLocaleString(),open)
-    action(row,'Delete',()=>{
+    const deleteButton=action(row,'Delete',()=>{
       if(!confirm('Permanently delete “'+name+'” from this browser?')) return
       try{
         localStorage.removeItem(prefix+project.id)
@@ -442,6 +453,7 @@ function historyList(){
         historyList()
       }catch{failure()}
     })
+    deleteButton.setAttribute('aria-label','Delete '+name)
   }
 }
 $('history').onclick=()=>{
@@ -656,5 +668,6 @@ $('compare').onclick=()=>{
     changeDialog.close()
     $('pdfStatus').textContent=''
     activate($('tasksTab'))
+    $('tasksTab').focus()
   }).className='applyChange'
 }

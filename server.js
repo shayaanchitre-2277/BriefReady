@@ -94,6 +94,7 @@ async function analyze(text){
   return validate(text,JSON.parse(candidate.content.parts.filter(p=>!p.thought).map(p=>p.text).join('')))
 }
 const files={'/':'index.html','/style.css':'style.css','/app.js':'app.js','/review.js':'review.js'}
+files['/notices.txt']='notices.txt'
 files['/NotoDev-Regular.ttf']='NotoDev-Regular.ttf'
 for(const name of ['pdfmake.min.js','vfs_fonts.js']){
   files['/'+name]='node_modules/pdfmake/build/'+name
@@ -112,7 +113,7 @@ const server=http.createServer(async(req,res)=>{
   req.url=req.url.split('?')[0]
   if(Object.hasOwn(files,req.url)){
     const file=files[req.url]
-    res.setHeader('Content-Type',file.endsWith('.ttf')?'font/ttf':({'html':'text/html','css':'text/css','js':'text/javascript'})[file.split('.').at(-1)]+'; charset=utf-8')
+    res.setHeader('Content-Type',file.endsWith('.ttf')?'font/ttf':({'txt':'text/plain','html':'text/html','css':'text/css','js':'text/javascript'})[file.split('.').at(-1)]+'; charset=utf-8')
     if(publicDemo && file==='index.html'){
       return res.end(fs.readFileSync(__dirname+'/index.html','utf8').replace(/<details>.*?id="ai".*?<\/details>/s,'<button id="ai" hidden></button>'))
     }

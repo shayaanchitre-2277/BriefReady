@@ -107,3 +107,26 @@ progress{width:100%;accent-color:var(--accent);height:12px}
 .delta label{min-width:0;font-size:13px;font-weight:600}
 .delta label:has(select[aria-label^="Previous"]),.delta label:has(input){grid-column:1/-1}
 .delta label select,.delta label input{display:block;margin-top:5px;width:100%}
+
+.skip{position:absolute;left:10px;top:-120px;background:white;color:var(--accent);padding:12px;z-index:5}
+.skip:focus{top:10px}
+footer{padding:16px 4% 30px;text-align:center}
+footer a{color:var(--accent);text-underline-offset:4px}
+:focus-visible{outline:3px solid #352198;outline-offset:3px}
+button:focus-visible{box-shadow:0 0 0 3px white}
+input[type=checkbox]{width:20px;height:20px;vertical-align:middle}
+#tasks label{min-height:44px}
+#results,.delta,#questions,.bar{overflow-wrap:anywhere}
+@media(max-width:700px){
+ .bar,.tools{flex-wrap:wrap}
+ .tools{gap:5px}
+ .tools button{flex:1;padding:9px 5px;font-size:13px}
+ button,select,summary,.quote{min-height:44px}
+ input,textarea,select,.delta input,.delta select,article input{font-size:16px}
+ #title{flex-basis:100%}
+ #outputs button{max-width:100%;white-space:normal}
+ #results article select{float:none;display:block;margin-bottom:10px}
+ #change,.delta{min-width:0}
+ [role=tablist]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(forced-colors:active){[role=tab][aria-selected=true]{border-bottom:3px solid Highlight}}
