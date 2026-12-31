@@ -1,0 +1,23 @@
+function review(text) {
+  const findings = []
+  const clauses = text.split(/[.!?;\n]+|,\s+|\s+but\s+/i).map(s => s.trim()).filter(Boolean)
+  const fields = [
+    ['Deliverable', /\b(website|site|app|logo|dashboard|brochure|video|poster|landing page)\b/i],
+    ['Features', /\b(menu|form|ordering|payments?|upi|login|checkout|booking|search|cart|gallery)\b/i],
+    ['Deadline', /\b(asap|soon|quickly|by|deadline|friday|tomorrow|launch date)\b/i],
+    ['Content owner', /\b(provide|send|supply|write|responsible)\b.*\b(content|photos|copy|text|images)\b/i],
+    ['Design', /\b(modern|simple|clean|minimal|style|design)\b/i],
+    ['Acceptance criteria', /\b(approved when|complete when|done when|must pass)\b/i]
+  ]
+  for (const [field, pattern] of fields) {
+    for (const quote of clauses.filter(s => pattern.test(s))) {
+      const excluded = /\b(no|without|exclude|avoid|don't need)\b/i.test(quote)
+      const vague = /\b(maybe|could|possibly|later|might|asap|soon|quickly|next friday|tomorrow)\b/i.test(quote)
+      const unclear = vague || field === 'Design' || (field === 'Deadline' && !/\d/.test(quote))
+      findings.push({field, quote, status: unclear ? 'Unclear' : 'Confirmed', excluded})
+    }
+    if (!findings.some(item => item.field === field)) findings.push({field, status:'Missing'})
+  }
+  return findings
+}
+if (typeof module !== 'undefined') module.exports = review
