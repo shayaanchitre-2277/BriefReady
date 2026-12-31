@@ -75,3 +75,4 @@ const gapText='Build a website and use recycled paper. Budget Rs. 40,000, plus p
 assert.deepEqual(review.unmatched(gapText,review(gapText)),['use recycled paper','proofread every label'])
 assert.deepEqual(review.unmatched('Include a menu and an enquiry form.',review('Include a menu and an enquiry form.')),[])
 assert.deepEqual(review.unmatched('Build a website but keep our existing vendor.',[{field:'Deliverable',quote:'Build a website but keep our existing vendor.'}]),['keep our existing vendor'])
+assert.deepEqual(review(gapText).filter(i=>i.field==='Deliverable').map(i=>i.value),['Build a website'])
