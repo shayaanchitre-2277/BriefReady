@@ -22,6 +22,7 @@ function action(parent, label, handler){
 }
 function render(data){
   items = data
+  items.sort((a,b)=>Number(!!b.choices)-Number(!!a.choices))
   $('results').replaceChildren()
   $('outputs').hidden = false
   for(const item of items){
@@ -80,9 +81,11 @@ function outputs(){
   const tasks=$('tasks'), questions=$('questions')
   tasks.replaceChildren()
   questions.replaceChildren()
-  const open=new Set()
+  const open=new Set(), seen=new Set()
   for(const item of items){
     if(item.status==='Confirmed' && ['Deliverable','Features'].includes(item.field)){
+      if(seen.has(item.value)) continue
+      seen.add(item.value)
       const label=element('label','',tasks)
       const box=document.createElement('input')
       box.type='checkbox'
@@ -107,11 +110,12 @@ function start(data){
 }
 $('run').onclick=()=>{
   if(!input.value.trim()) return input.focus()
-  notice.textContent='Local rules · Verify the draft.'
+  $('notice').textContent='Local rules · Verify the draft.'
   start(review(input.value))
 }
 $('sample').onclick=()=>{
   input.value="We need a bakery website with a menu and an enquiry form. No online payments for launch. We'll send the photos. Could we go live next Friday? Maybe add ordering later. Actually we need UPI on day one."
+  input.dispatchEvent(new Event('input'))
   $('run').click()
 }
 input.oninput=()=>{
@@ -149,4 +153,16 @@ $('ai').onclick=async()=>{
     $('notice').textContent=error.message.startsWith('AI key')?error.message:'AI unavailable. Retry or run a local review.'
   }finally{$('ai').disabled=false}
 }
+
+
+input.addEventListener('input',()=>{
+  $('length').textContent=input.value.length+' / 8,000'
+  $('notice').textContent=''
+})
+$('clear').onclick=()=>{
+  input.value=''
+  input.dispatchEvent(new Event('input'))
+  input.focus()
+}
+
 

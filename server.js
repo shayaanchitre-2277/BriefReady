@@ -49,5 +49,6 @@ const server=http.createServer(async(req,res)=>{
     res.end(JSON.stringify(await analyze(text)))
   }catch{res.writeHead(502).end()}
 })
-if(require.main===module) server.listen(4173,'127.0.0.1')
+if(require.main===module) server.listen(Number(process.env.PORT || 4188),'127.0.0.1')
 module.exports={validate,server}
+

@@ -10,3 +10,7 @@ const {validate}=require('./server')
 const fact={field:'Deliverable',quote:'Build a logo',value:'Logo',status:'Confirmed'}
 assert.throws(()=>validate('Build a website',{items:[fact]}))
 assert.equal(validate('Build a logo',{items:[fact]})[0].value,'Logo')
+const bakery = review('Build a website with a menu. Could we launch next Tuesday?')
+assert.equal(bakery.find(i=>i.field==='Features').value,'a menu')
+assert.equal(bakery.find(i=>i.field==='Deadline').status,'Unclear')
+assert.equal(review('No checkout.').find(i=>i.field==='Features').excluded,true)

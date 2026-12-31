@@ -4,7 +4,7 @@ function review(text) {
   const fields = [
     ['Deliverable', /\b(website|site|app|logo|dashboard|brochure|video|poster|landing page)\b/i],
     ['Features', /\b(menu|form|ordering|payments?|upi|login|checkout|booking|search|cart|gallery)\b/i],
-    ['Deadline', /\b(asap|soon|quickly|by|deadline|friday|tomorrow|launch date)\b/i],
+    ['Deadline', /\b(asap|soon|quickly|by|deadline|monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|launch date)\b/i],
     ['Content owner', /\b(provide|send|supply|write|responsible)\b.*\b(content|photos|copy|text|images)\b/i],
     ['Design', /\b(modern|simple|clean|minimal|style|design)\b/i],
     ['Acceptance criteria', /\b(approved when|complete when|done when|must pass)\b/i]
@@ -12,9 +12,13 @@ function review(text) {
   for (const [field, pattern] of fields) {
     for (const quote of clauses.filter(s => pattern.test(s))) {
       const excluded = /\b(no|without|exclude|avoid|don't need)\b/i.test(quote)
-      const vague = /\b(maybe|could|possibly|later|might|asap|soon|quickly|next friday|tomorrow)\b/i.test(quote)
+      const vague = /\b(maybe|can we|could|possibly|later|might|asap|soon|quickly|next monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow)\b/i.test(quote)
       const unclear = vague || field === 'Design' || (field === 'Deadline' && !/\d/.test(quote))
-      findings.push({field, quote, status: unclear ? 'Unclear' : 'Confirmed', excluded})
+      const parts = quote.split(/ with /i)
+      const value = parts.length===2 && /website|app|site/i.test(parts[0]) && fields[1][1].test(parts[1])
+        ? (field==='Features' ? parts[1] : field==='Deliverable' ? parts[0] : quote)
+        : quote
+      findings.push({field, quote, value, status: unclear ? 'Unclear' : 'Confirmed', excluded})
     }
     if (!findings.some(item => item.field === field)) findings.push({field, status:'Missing'})
   }
@@ -31,3 +35,4 @@ function resolvePayments(items){
 if (typeof module !== 'undefined') module.exports = review
 
 review.resolvePayments = resolvePayments
+

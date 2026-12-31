@@ -3,26 +3,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BriefReady · Project review</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f5f5ef;color:#193830;font:16px/1.55 system-ui}
-header,main{width:min(1120px,92%);margin:auto}header{display:flex;align-items:center;justify-content:space-between;padding:24px 0;border-bottom:1px solid #d5dbd3}
-strong{font-size:23px;letter-spacing:-1px}small{color:#52675e}h1{font:normal clamp(38px,5vw,66px)/1.1 Georgia;letter-spacing:-.045em;margin:48px 0 28px}
-section{background:white;border:1px solid #dce1d9;border-radius:20px;padding:clamp(16px,3vw,32px);margin-bottom:24px}
-textarea{width:100%;border:0;background:#f6f7f3;border-radius:12px;padding:18px;font:inherit;line-height:1.8;min-height:210px;margin:16px 0;color:inherit}
-button{font:600 14px system-ui;border:0;padding:12px 17px;border-radius:9px;background:#e9eee8;color:inherit;cursor:pointer}
-button:hover{box-shadow:inset 0 0 0 2px #699782}#run{background:#154e40;color:white;float:right}
-article{padding:16px 0;border-top:1px solid #eee}span{display:inline-block;padding:3px 10px;border-radius:20px;background:#eee;font-size:13px;margin-right:10px}
-.Confirmed{background:#d5f3df}.Unclear,mark{background:#ffebbb}p{white-space:pre-wrap;overflow-wrap:anywhere}
-@media(min-width:800px){main{display:grid;grid-template-columns:4fr 5fr;gap:22px;align-items:start}h1{grid-column:1/-1}section:first-of-type{position:sticky;top:20px}}
-</style><link rel="stylesheet" href="style.css">
-<header><strong>◩ BriefReady</strong><small>Local review · AI only with consent</small></header>
+<link rel="stylesheet" href="style.css">
+<header><div class="bar"><strong><em>✓</em> BriefReady</strong><small>● &nbsp; Local workspace</small></div></header>
 <main>
-<h1>What did the client agree to?</h1>
-<section><label for="request"><b>Client request</b></label>
-<textarea id="request" placeholder="Paste a client message here…"></textarea>
-<button id="sample">Try example</button> <button id="run">Review request →</button>
-<p><button id="ai">Review with OpenAI</button></p><small id="notice" role="status"></small></section>
-<section><b>Editable brief</b><small id="count"></small><div id="results" aria-live="polite">Paste a request to see the wording behind each decision.</div><div hidden id="outputs"><b>Delivery checklist</b><div id="tasks"></div><h3>Client questions</h3><ol id="questions"></ol><button id="brief">Copy brief</button><button id="ask">Copy questions</button></div></section>
+<div class="intro"><h1>Project review</h1>Turn a client message into a brief you can share.</div>
+<section class="source">
+<div class="bar"><label for="request"><b>Client request</b></label><button id="sample">Try example ↗</button></div>
+<textarea id="request" maxlength="8000" placeholder="Paste an email or chat message here…"></textarea>
+<div class="bar"><small id="length">0 / 8,000</small><button id="clear">Clear</button></div>
+<button id="run">Review request →</button>
+<details><summary>Optional AI review</summary><p>OpenAI receives the message only after you approve. Remove sensitive information first.</p><button id="ai">Review with OpenAI</button></details>
+<small id="notice" role="status"></small>
+</section><section id="draft"><div class="bar"><h2>Project brief</h2><small id="count"></small></div><div id="results" aria-live="polite"><div class="empty"><i>✓</i><h3>Your brief starts here</h3>Review a message to separate agreed work from open decisions.</div></div><div hidden id="outputs"><b>Delivery checklist</b><div id="tasks"></div><h3>Client questions</h3><ol id="questions"></ol><button id="brief">Copy brief</button><button id="ask">Copy questions</button></div></section>
 </main>
 <script src="review.js"></script><script src="app.js"></script></html>
+
 
