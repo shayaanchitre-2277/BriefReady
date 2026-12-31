@@ -1,5 +1,5 @@
 // Shared by the local browser export and the PDF regression checks.
-function clientDocument(title,items){
+function clientDocument(title,items,includeEvidence=false){
   const ink='#201d37', purple='#5536d5', muted='#555371', teal='#136554'
   const scope=items.filter(i=>i.status==='Confirmed')
   const excluded=items.filter(i=>i.status==='Excluded')
@@ -24,6 +24,10 @@ function clientDocument(title,items){
   }
   section('Project scope',scope.map(i=>line(i.field,i.value)),'Scope is awaiting confirmation.')
   if(excluded.length) section('Out of scope',excluded.map(i=>line(i.field,i.value,muted)))
+  if(includeEvidence){
+    const answers=[...scope,...excluded].filter(i=>i.resolution && i.quote)
+    if(answers.length) section('Recorded decisions',answers.map(i=>line(i.field+' / '+i.status,'Original: '+i.quote+'\nClient reply: '+i.resolution)))
+  }
   section('Delivery checklist',tasks.map(i=>line(i.done?'[x]  Complete':'[  ]  Open',i.value,i.done?teal:muted)),
     'No deliverables have been confirmed yet.')
   section('Open questions',questions.map((i,n)=>line(String(n+1).padStart(2,'0')+'   '+i.field,i.prompt)),

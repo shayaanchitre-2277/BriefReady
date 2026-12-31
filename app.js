@@ -76,7 +76,8 @@ function render(data){
         }).className='quote'
         const choose=action(row,'Use this decision',()=>{
           if(!confirm('Use this decision? '+choice.quote)) return
-          item.answer=''
+          item.resolution=''
+      item.answer=''
           item.value=edit.value=choice.quote
           item.status=status.value=choice.excluded?'Excluded':'Confirmed'
           item.done=false
@@ -108,6 +109,7 @@ function render(data){
       if(refresh) outputs()
     }
     edit.oninput=()=>{
+      item.resolution=''
       item.answer=''
       if(item.value.trim().toLowerCase()!==edit.value.trim().toLowerCase()) item.done=false
       item.value=edit.value
@@ -193,6 +195,7 @@ function outputs(){
       }
       if(short && /^no/i.test(reply)) status='Excluded'
       item.value=short ? (item.quote || item.field)+' — '+reply : reply
+      item.resolution=reply
       item.status=status
       item.done=false
       render(items)
@@ -218,6 +221,7 @@ function outputs(){
     element('h3',title,draft)
     for(const item of group){
       const label=element('label',item.field,draft)
+      if(item.resolution && item.quote) element('small','Original: '+item.quote+' · Client reply: '+item.resolution,label)
       if(pending(item)){
         action(label,'Answer question →',()=>{
           activate($('questionsTab'))
@@ -233,7 +237,8 @@ function outputs(){
       }
       edit.oninput=()=>{
         if(!edit.value.trim()) return
-        item.answer=''
+        item.resolution=''
+      item.answer=''
         if(item.value.trim().toLowerCase()!==edit.value.trim().toLowerCase()) item.done=false
         item.value=edit.value.trim()
         const row=$('results').children[items.indexOf(item)]
@@ -510,7 +515,8 @@ $('export').onclick=async()=>{
   try{
     if(!window.pdfMake) await loadScript('pdfmake.min.js')
     if(!window.pdfMake.vfs) await loadScript('vfs_fonts.js')
-    const documentSpec=clientDocument(title,snapshot)
+    const includeEvidence=snapshot.some(i=>i.resolution && i.quote) && confirm('Include original client quotes alongside recorded answers in this PDF? Cancel exports the decisions only.')
+    const documentSpec=clientDocument(title,snapshot,includeEvidence)
     if(/[\u0900-\u097f₹]/.test(JSON.stringify(documentSpec))){
       const fontName='NotoDev-Regular.ttf'
       if(!window.pdfMake.fonts?.NotoDev){

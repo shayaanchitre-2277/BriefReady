@@ -76,3 +76,6 @@ assert.deepEqual(review.unmatched(gapText,review(gapText)),['use recycled paper'
 assert.deepEqual(review.unmatched('Include a menu and an enquiry form.',review('Include a menu and an enquiry form.')),[])
 assert.deepEqual(review.unmatched('Build a website but keep our existing vendor.',[{field:'Deliverable',quote:'Build a website but keep our existing vendor.'}]),['keep our existing vendor'])
 assert.deepEqual(review(gapText).filter(i=>i.field==='Deliverable').map(i=>i.value),['Build a website'])
+const decisionQA={field:'Features',quote:'Maybe a menu?',resolution:'Launch with the lunch menu',status:'Confirmed',value:'Lunch menu'}
+assert(!JSON.stringify(clientDocument('QA',[decisionQA]).content).includes('Maybe a menu?'))
+assert(JSON.stringify(clientDocument('QA',[decisionQA],true).content).includes('Maybe a menu?'))
