@@ -51,3 +51,23 @@ label:has(:checked){text-decoration:line-through}
 @media(min-width:850px){main{display:grid;grid-template-columns:42% 1fr;gap:0 24px;align-items:start}.source{position:sticky;top:15px}}
 @media(max-width:849px){textarea{min-height:150px}.intro{margin:24px 0}.empty{padding:42px 6px}.source label{font-size:17px}button{padding:10px}}
 @media(prefers-reduced-motion:no-preference){button{transition:filter .18s,transform .18s}button:active{transform:scale(.98)}.paper,article:first-child{animation:appear .28s ease-out}@keyframes appear{from{opacity:0;translate:0 7px}}}
+#draft{min-width:0}
+#outputs{border:0;padding:0}
+[role=tablist]{display:flex;margin-top:18px;border-bottom:1px solid var(--line);gap:4px}
+#outputs [role=tab]{flex:1;background:white;border-radius:0;padding:10px 2px;margin:0;color:var(--muted);border-bottom:3px solid transparent}
+#outputs [role=tab][aria-selected=true]{color:var(--accent);border-color:currentColor;background:#f6f4ff;border-radius:8px 8px 0 0}
+[role=tab] span{font-size:12px;background:#efedf8;border-radius:8px;padding:2px 6px;margin-left:3px;color:#4c4673}
+#questions{padding-left:24px}
+#questions li,#decisions label,#tasks label{display:block;padding:16px 0;border-bottom:1px solid var(--line)}
+#questions li{display:list-item}
+#questions li::marker{color:var(--accent);font-weight:bold}
+#questions p{font-size:14px;color:var(--muted)}
+#questions input{font:inherit;border:1px solid var(--line);padding:12px;border-radius:10px;width:100%;margin:12px 0 5px}
+#questions button:disabled,#ask:disabled{opacity:.55;cursor:default}
+#questions button:first-of-type{background:var(--accent);color:white}
+#decisions textarea{min-height:72px;margin:6px 0;font:inherit}
+#decisions button{display:block}
+progress{width:100%;accent-color:var(--accent);height:12px}
+#tasks label{cursor:pointer}
+@media(max-width:1100px){[role=tab] span{display:block;width:fit-content;margin:auto}#outputs [role=tab]{font-size:13px}}
+@media(max-width:480px){[role=tablist]{display:grid;grid-template-columns:1fr 1fr}[role=tab] span{display:inline}#draft .bar{flex-wrap:wrap}}

@@ -21,6 +21,7 @@ function action(parent, label, handler){
   return button
 }
 function render(data){
+
   items = data
   items.sort((a,b)=>Number(!!b.choices)-Number(!!a.choices))
   $('results').replaceChildren()
@@ -37,6 +38,7 @@ function render(data){
       element('p','Conflicting instructions · Choose the current scope',row)
       for(const choice of item.choices){
         action(row,choice.quote,()=>{
+          item.answer=''
           item.value=edit.value=choice.quote
           item.status=status.value=choice.excluded?'Excluded':'Confirmed'
           item.done=false
@@ -56,15 +58,16 @@ function render(data){
     edit.value=item.value
     edit.setAttribute('aria-label',item.field+' decision')
     const note = element('small','',row)
-    function sync(){
+    function sync(refresh=true){
       note.textContent = item.value!==item.original ? 'Edited by you' : ''
       if(!item.value.trim() && ['Confirmed','Excluded'].includes(item.status)){
         status.value=item.status='Missing'
       }
       status.className=item.status
-      outputs()
+      if(refresh) outputs()
     }
     edit.oninput=()=>{
+      item.answer=''
       item.value=edit.value
       item.done=false
       sync()
@@ -74,35 +77,123 @@ function render(data){
       item.done=false
       sync()
     }
-    sync()
+    sync(false)
   }
+
+  outputs()
+}
+const tabs = Array.from(document.querySelectorAll('[role=tab]'))
+function activate(tab){
+  for(const button of tabs){
+    const active = button===tab
+    button.setAttribute('aria-selected',String(active))
+    button.tabIndex=active?0:-1
+    $(button.getAttribute('aria-controls')).hidden=!active
+  }
+}
+tabs.forEach((tab,index)=>{
+  tab.onclick=()=>activate(tab)
+  tab.onkeydown=event=>{
+    const next={ArrowRight:index+1,ArrowLeft:index-1,Home:0,End:tabs.length-1}[event.key]
+    if(next===undefined) return
+    event.preventDefault()
+    const target=tabs[(next+tabs.length)%tabs.length]
+    activate(target)
+    target.focus()
+  }
+})
+const pending = item=>['Missing','Unclear'].includes(item.status)
+function questionFor(item){
+  return item.question || prompts[item.field] || 'Could you clarify '+item.field+'?'
+}
+function updateProgress(){
+  const total=$('tasks').querySelectorAll('input').length
+  const completed=$('tasks').querySelectorAll(':checked').length
+  $('progress').hidden=!total
+  $('progress').max=total || 1
+  $('progress').value=completed
+  $('tasksTab').querySelector('span').textContent=completed+'/'+total
 }
 function outputs(){
-  const tasks=$('tasks'), questions=$('questions')
-  tasks.replaceChildren()
+  const questions=$('questions'), draft=$('decisions')
+
   questions.replaceChildren()
-  const open=new Set(), seen=new Set()
-  for(const item of items){
-    if(item.status==='Confirmed' && ['Deliverable','Features'].includes(item.field)){
-      if(seen.has(item.value)) continue
-      seen.add(item.value)
-      const label=element('label','',tasks)
-      const box=document.createElement('input')
-      box.type='checkbox'
-      box.checked=!!item.done
-      box.onchange=()=>item.done=box.checked
-      label.append(box,item.value)
+  draft.replaceChildren()
+
+  for(const [index,item] of items.entries()){
+    if(!pending(item)) continue
+    const row=element('li','',questions)
+    element('b',questionFor(item),row)
+    if(item.quote) element('p','“'+item.quote+'”',row)
+    const answer=element('input','',row)
+    answer.placeholder='Record the client’s answer'
+    answer.setAttribute('aria-label',item.field+' answer')
+    answer.value=item.answer || ''
+    const confirmAnswer=action(row,'Confirm answer',()=>apply('Confirmed'))
+    const exclude=action(row,'Exclude',()=>apply('Excluded'))
+    function validateAnswer(){
+      item.answer=answer.value
+      confirmAnswer.disabled=exclude.disabled=!answer.value.trim()
     }
-    if(['Missing','Unclear'].includes(item.status)){
-      open.add(item.question || prompts[item.field] || 'Could you clarify '+item.field+'?')
+    answer.oninput=validateAnswer
+    validateAnswer()
+    function apply(status){
+      item.value=answer.value.trim()
+      item.status=status
+      item.done=false
+      render(items)
+      const remaining=questions.querySelectorAll('input')
+      const target=remaining[Math.min(remaining.length-1,position)] || $('questionsTab')
+      target.focus()
+    }
+    const position=questions.children.length-1
+    if(item.choices) action(row,'Compare instructions',()=>{
+      activate($('reviewTab'))
+      $('results').children[index].querySelector('button').focus()
+    })
+  }
+  updateTasks()
+  const open=questions.children.length
+  for(const [status,title] of [['Confirmed','In scope'],['Excluded','Out of scope'],['Pending','To be confirmed']]){
+    const group=items.filter(i=>pending(i)?status==='Pending':i.status===status)
+    if(!group.length) continue
+    element('h3',title,draft)
+    for(const item of group){
+      const label=element('label',item.field,draft)
+      if(pending(item)){
+        action(label,'Answer question →',()=>{
+          activate($('questionsTab'))
+          questions.children[items.filter(pending).indexOf(item)].querySelector('input').focus()
+        })
+        continue
+      }
+      const edit=element('textarea','',label)
+      edit.rows=2
+      edit.value=item.value
+      edit.onblur=()=>{
+        if(!edit.value.trim()) edit.value=item.value
+      }
+      edit.oninput=()=>{
+        if(!edit.value.trim()) return
+        item.answer=''
+        item.value=edit.value.trim()
+        item.done=false
+        const row=$('results').children[items.indexOf(item)]
+        row.querySelector('input').value=item.value
+        row.querySelector('small').textContent='Edited by you'
+        updateTasks()
+      }
     }
   }
-  for(const q of open) element('li',q,questions)
-  if(!tasks.children.length) tasks.textContent='No confirmed deliverables yet.'
-  if(!open.size) questions.textContent='All decisions reviewed.'
-  $('count').textContent=open.size+' open questions'
+
+  if(!open) questions.textContent='All decisions reviewed.'
+  $('ask').disabled=!open
+  $('count').textContent=open+' open question'+(open===1?'':'s')
+  $('questionsTab').querySelector('span').textContent=open
+  $('reviewTab').querySelector('span').textContent=items.length
 }
 function start(data){
+  activate($('reviewTab'))
   render(data.map(i=>{
     const value=i.value || i.quote || ''
     return {...i,value,original:value,status:i.excluded?'Excluded':i.status}
@@ -119,6 +210,8 @@ $('sample').onclick=()=>{
   $('run').click()
 }
 input.oninput=()=>{
+  activate($('reviewTab'))
+  items=[]
   $('outputs').hidden=true
   $('results').textContent='Review the updated request to refresh findings.'
   $('count').textContent=''
@@ -132,7 +225,7 @@ async function copy(button,text){
   }catch{prompt('Copy this text',text)}
 }
 $('brief').onclick=()=>copy($('brief'),items.map(i=>i.field+' · '+i.status+': '+(['Confirmed','Excluded'].includes(i.status)?i.value:'To be confirmed')).join('\n'))
-$('ask').onclick=()=>copy($('ask'),Array.from($('questions').children,n=>n.textContent).join('\n'))
+$('ask').onclick=()=>copy($('ask'),items.filter(pending).map(questionFor).join('\n'))
 
 $('ai').onclick=async()=>{
   const text=input.value
@@ -167,3 +260,29 @@ $('clear').onclick=()=>{
 
 
 $('help').onclick=()=>$('guide').showModal()
+
+
+
+
+function updateTasks(){
+  const tasks=$('tasks'), seen=new Set()
+  tasks.replaceChildren()
+  for(const item of items){
+    if(item.status==='Confirmed' && ['Deliverable','Features'].includes(item.field) && !seen.has(item.value)){
+      seen.add(item.value)
+      const label=element('label','',tasks)
+      const box=document.createElement('input')
+      box.type='checkbox'
+      box.checked=!!item.done
+      box.onchange=()=>{
+        item.done=box.checked
+        updateProgress()
+      }
+      label.append(box,item.value)
+    }
+  }
+
+  updateProgress()
+
+  if(!tasks.children.length) tasks.textContent='Confirm a deliverable or feature in Review to add it here.'
+}

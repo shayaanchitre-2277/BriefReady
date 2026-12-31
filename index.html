@@ -16,12 +16,18 @@
 <details><summary>Optional AI review</summary><p>OpenAI receives the message only after you approve. Remove sensitive information first.</p><button id="ai">Review with OpenAI</button></details>
 <small id="notice" role="status"></small>
 </section>
-<section id="draft"><div class="bar"><h2>Project brief</h2><small id="count"></small></div>
-<div id="results" aria-live="polite"><div class="empty">
+<section id="draft"><div class="bar"><h2>Project brief</h2><small id="count" role="status"></small></div>
+<div id="outputs">
+<nav role="tablist" aria-label="Project workspace">
+<button role="tab" id="reviewTab" aria-controls="results" aria-selected="true">Review <span></span></button>
+<button role="tab" id="briefTab" aria-controls="document" aria-selected="false" tabindex="-1">Brief</button>
+<button role="tab" id="tasksTab" aria-controls="delivery" aria-selected="false" tabindex="-1">Checklist <span></span></button>
+<button role="tab" id="questionsTab" aria-controls="followup" aria-selected="false" tabindex="-1">Questions <span></span></button>
+</nav>
+<div id="document" role="tabpanel" aria-labelledby="briefTab" hidden><div id="decisions"></div><button id="brief">Copy brief</button></div>
+<div id="delivery" role="tabpanel" aria-labelledby="tasksTab" hidden><h3>Delivery checklist</h3><progress id="progress" aria-label="Delivery progress"></progress><div id="tasks"></div></div>
+<div id="followup" role="tabpanel" aria-labelledby="questionsTab" hidden><h3>Client questions</h3><ol id="questions"></ol><button id="ask">Copy questions</button></div>
+</div><div role="tabpanel" aria-labelledby="reviewTab" id="results" aria-live="polite"><div class="empty">
 <div class="paper" aria-hidden="true"><div class="sheet"><b></b><hr><hr><hr><hr></div><i>✓</i></div>
-<h3>Your brief starts here</h3>Review a request to see confirmed scope,<br>missing details and questions for your client.</div></div><div hidden id="outputs"><b>Delivery checklist</b><div id="tasks"></div><h3>Client questions</h3><ol id="questions"></ol><button id="brief">Copy brief</button><button id="ask">Copy questions</button></div></section>
-</main>
+<h3>Your brief starts here</h3>Review a request to see confirmed scope,<br>missing details and questions for your client.</div></div></section></main>
 <script src="review.js"></script><script src="app.js"></script></html>
-
-
-
