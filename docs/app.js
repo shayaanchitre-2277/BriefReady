@@ -443,7 +443,12 @@ function historyList(){
       $('title').focus()
     })
     const count=project.items.filter(pending).length
-    const summary=project.items.length?count+' unresolved':'Draft'
+    const work=new Map()
+    for(const item of project.items){
+      if(item.status==='Confirmed' && ['Deliverable','Features'].includes(item.field) && !work.has(item.value)) work.set(item.value,!!item.done)
+    }
+    const progress=work.size?' · '+[...work.values()].filter(Boolean).length+'/'+work.size+' tasks done':''
+    const summary=project.items.length?count+' unresolved'+progress:'Draft'
     element('small',(project.id===activeId?'Current · ':'')+summary+' · '+new Date(project.updated).toLocaleString(),open)
     const deleteButton=action(row,'Delete',()=>{
       if(!confirm('Permanently delete “'+name+'” from this browser?')) return
@@ -453,7 +458,7 @@ function historyList(){
         historyList()
       }catch{failure()}
     })
-    deleteButton.setAttribute('aria-label','Delete '+name)
+    deleteButton.setAttribute('aria-label','Delete '+name+' · '+summary+' · '+new Date(project.updated).toLocaleString())
   }
 }
 $('history').onclick=()=>{
