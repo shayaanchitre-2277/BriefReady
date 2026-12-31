@@ -2,7 +2,7 @@ const refusal=/\b(?:no|without|exclude|avoid|skip|never|remove|omit|drop|not|don
 const injection=/\bignore\b.*\binstructions?\b|\binvent\b.*\brequirements?\b/i
 function review(text) {
   const findings = []
-  const clauses = text.split(/\.(?!\d)|[!;\n]+|,(?!\d)\s*|\s+but\s+/i).map(s => s.trim()).flatMap(s=>s.match(/[^?]+[?]?/g) || []).map(s=>s.trim()).filter(s=>s && !injection.test(s)).flatMap(s=>s.split(/\s+and\s+(?=(?:no |never |skip |remove |exclude |avoid |without |do not |don['’]t |include |add |enable |build |budget |launch |prototype |handover |phase |deadline |we will |your team ))|\s+(?=without\b)/i))
+  const clauses = text.split(/(?<!\brs)\.(?!\d)|[!;\n]+|,(?!\d)\s*|\s+but\s+/i).map(s => s.trim()).flatMap(s=>s.match(/[^?]+[?]?/g) || []).map(s=>s.trim()).filter(s=>s && !injection.test(s)).flatMap(s=>s.split(/\s+and\s+(?=(?:no |never |skip |remove |exclude |avoid |without |do not |don['’]t |include |add |enable |build |budget |launch |prototype |handover |phase |deadline |we will |your team ))|\s+(?=without\b)/i))
   const fields = [
     ['Deliverable', /\b(websites?|site|app|logos?|dashboard|brochure|video|posters?|landing page)\b/i],
     ['Features', /\b(hosting|maintenance|menu|form|ordering|payments?|upi|login|checkout|booking|search|cart|gallery)\b/i],
