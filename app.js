@@ -457,7 +457,10 @@ $('changes').onclick=()=>{
   changeDialog.showModal()
 }
 $('dismiss').onclick=()=>changeDialog.close()
-$('extra').oninput=()=>$('diff').replaceChildren()
+$('extra').oninput=()=>{
+  $('diff').replaceChildren()
+  $('changeStatus').textContent=''
+}
 $('exampleChange').onclick=()=>{
   $('extra').value='Add a photo gallery.\nLaunch by 15 March 2027.\nMaybe add login later.'
   $('compare').click()
@@ -491,7 +494,9 @@ $('compare').onclick=()=>{
     function refresh(){
       target.replaceChildren(new Option('Keep existing decisions · Add separately',''))
       items.forEach((item,index)=>{
-        if(item.field===field.value) target.add(new Option('Replace: '+(item.value || item.status),String(index)))
+        if(item.field!==field.value) return
+        const evidence=item.value || item.quote || item.choices?.map(c=>c.quote).join(' / ') || item.status
+        target.add(new Option('Replace: '+evidence,String(index)))
       })
     }
     field.onchange=refresh
@@ -502,12 +507,13 @@ $('compare').onclick=()=>{
     decision.add(new Option('Approved by client','Confirmed'))
     decision.add(new Option('Exclude from scope','Excluded'))
     rows.push({quote,field,target,decision})
+    card.onchange=()=>$('changeStatus').textContent=''
   }
   if(!rows.length) return
   action(diff,'Copy change request',button=>{
     const lines=rows.map(({quote,target,decision})=>{
       const old=items[target.value]
-      return (old?'Replace “'+(old.value || old.status)+'” with ':'Add ')+'“'+quote+'” ('+decision.selectedOptions[0].text+')'
+      return (old?'Replace “'+target.selectedOptions[0].text.replace('Replace: ','')+'” with ':'Add ')+'“'+quote+'” ('+decision.selectedOptions[0].text+')'
     })
     copy(button,['Please verify these scope changes before we proceed:',...lines,'Does this affect our agreed price or delivery date?'].join('\n'))
   })
@@ -520,7 +526,7 @@ $('compare').onclick=()=>{
         $('changeStatus').textContent='Choose a different decision for each replacement.'
         return
       }
-      const entry={field:field.value,quote,value:quote,status:decision.value,done:false}
+      const entry={field:field.value,quote,value:quote,original:quote,status:decision.value,done:false}
       if(previous){
         used.add(previous)
         if(pending(entry) && !pending(previous)){

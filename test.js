@@ -34,3 +34,7 @@ for(const feature of ['login','menu']){
   assert.equal(result.find(i=>i.choices).choices.length,2)
 }
 assert.equal(review('Include a menu?').find(i=>i.field==='Features').status,'Unclear')
+const datedQuestion = review.clarification({field:'Deadline',quote:'Launch by 15 March 2027.'})
+assert.match(datedQuestion,/15 March 2027/)
+assert.match(datedQuestion,/confirm this date/)
+assert.match(review.clarification({field:'Deadline',quote:'Launch soon'}),/exact delivery date/)

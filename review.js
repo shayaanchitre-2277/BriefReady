@@ -51,6 +51,9 @@ review.clarification=function(item){
   const evidence=(item.quote || item.original || item.value || '').trim()
   if(!evidence) return null
   const subject='“' + evidence.replace(/[.!?]$/,'') + '”'
+  if(item.field==='Deadline' && /\b(?:\d{1,2}\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2}|\d{4}-\d{2}-\d{2})\b/i.test(evidence)){
+    return subject+' — can you confirm this date and which milestone it covers?'
+  }
   const questions={
     Deliverable:'What should we deliver for '+subject+', and in what quantity?',
     Features:subject+' — should we include this at launch or defer it?',
