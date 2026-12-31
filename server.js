@@ -100,6 +100,14 @@ for(const name of ['pdfmake.min.js','vfs_fonts.js']){
 }
 files['/export.js']='export.js'
 const publicDemo=process.env.PUBLIC_DEMO==='true'
+// Bound upstream usage even when the app is accessed through a shared proxy.
+const calls=[]
+function retryDelay(now){
+  while(calls.length && calls[0]<=now-60000) calls.shift()
+  if(calls.length>=6) return Math.ceil((calls[0]+60000-now)/1000)
+  calls.push(now)
+  return 0
+}
 const server=http.createServer(async(req,res)=>{
   req.url=req.url.split('?')[0]
   if(Object.hasOwn(files,req.url)){
@@ -121,6 +129,8 @@ const server=http.createServer(async(req,res)=>{
     }
     const {text}=JSON.parse(body)
     if(typeof text!=='string'||!text.trim()||text.length>8000) return res.writeHead(400).end()
+    const retry=retryDelay(Date.now())
+    if(retry) return res.writeHead(429,{'Retry-After':String(retry)}).end()
     res.end(JSON.stringify(await analyze(text)))
   }catch(error){res.writeHead(error.status===429?429:502).end()}
 })
@@ -128,4 +138,4 @@ if(require.main===module) {
   if(!publicDemo && fs.existsSync(__dirname+"/.env")) process.loadEnvFile(__dirname+"/.env")
   server.listen(Number(process.env.PORT || 4188),(publicDemo || process.env.RENDER==='true')?'0.0.0.0':'127.0.0.1')
 }
-module.exports={validate,server,analyze}
+module.exports={validate,server,analyze,retryDelay}

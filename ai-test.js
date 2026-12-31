@@ -62,6 +62,11 @@ if(!process.argv.includes('--live')){
       assertAI.equal((await response.json())[0].value,'website')
       global.fetch=async()=>Response.json({candidates:[{finishReason:'STOP',content:{parts:[{text:'invalid'}]}}]})
       assertAI.equal((await send()).status,502)
+      for(let i=0;i<4;i++) assertAI.equal((await send()).status,502)
+      const blocked=await send()
+      assertAI.equal(blocked.status,429)
+      assertAI(Number(blocked.headers.get('Retry-After'))>0)
+      assertAI.equal(require('./server').retryDelay(Date.now()+61000),0)
       console.log('HTTP fixture checks passed')
     }finally{
       global.fetch=request

@@ -67,3 +67,7 @@ assert.equal(review('Build a logo.').find(i=>i.field==='Budget').status,'Missing
 assert.equal(review('Budget is Rs. 25,000.').find(i=>i.field==='Budget').value,'Budget is Rs. 25,000')
 const refusedList=review('No login, booking, or payments. Include a menu.').filter(i=>i.quote)
 assert.deepEqual(refusedList.map(i=>[i.quote,i.excluded]),[['No login, booking, or payments',true],['Include a menu',false]])
+
+assert(review.removal('Remove the enquiry form.'))
+assert(!review.removal('Add an enquiry form.'))
+assert.deepEqual(review.unmatched('Build a website. Use recycled paper.',review('Build a website. Use recycled paper.')),['Use recycled paper'])

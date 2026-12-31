@@ -100,3 +100,10 @@ progress{width:100%;accent-color:var(--accent);height:12px}
 .delta select{min-width:0;width:100%;padding:10px;border-radius:9px;border:1px solid #dcd9ed;background:white;color:inherit}
 #changeStatus{display:block;color:#a63532;margin-top:10px}
 @media(max-width:560px){.delta{grid-template-columns:1fr}}
+
+#notCaptured:not([hidden]){padding:14px;background:#fff5df;color:#693e0c;border-radius:12px;margin-top:12px;overflow-wrap:anywhere}
+#notCaptured summary{cursor:pointer;font-weight:700}
+#notCaptured li{margin:7px 0}
+.delta label{min-width:0;font-size:13px;font-weight:600}
+.delta label:has(select[aria-label^="Previous"]),.delta label:has(input){grid-column:1/-1}
+.delta label select,.delta label input{display:block;margin-top:5px;width:100%}

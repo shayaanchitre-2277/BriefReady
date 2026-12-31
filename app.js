@@ -23,7 +23,24 @@ function action(parent, label, handler){
 }
 function render(data){
 
+  reviewedSource=input.value
   items = data
+  const missed=review.unmatched(input.value,items)
+  let gap=$('notCaptured')
+  if(!gap){
+    gap=document.createElement('details')
+    gap.id='notCaptured'
+    $('notice').after(gap)
+  }
+  gap.hidden=!missed.length
+  gap.replaceChildren()
+  if(missed.length){
+    element('summary','Not captured · Check '+missed.length+' source passage'+(missed.length===1?'':'s'),gap)
+    const list=element('ul','',gap)
+    for(const phrase of missed) element('li',phrase,list)
+    gap.open=true
+  }
+  if(matchMedia('(max-width: 700px)').matches && !restoring) (missed.length?gap:$('results')).scrollIntoView({block:'start'})
   $('export').hidden=false
   const priority=i=>i.choices ? 0 : i.status==='Unclear' ? 1 : 2
   items.sort((a,b)=>priority(a)-priority(b))
@@ -78,6 +95,7 @@ function render(data){
     }
     edit.oninput=()=>{
       item.answer=''
+      if(item.value.trim().toLowerCase()!==edit.value.trim().toLowerCase()) item.done=false
       item.value=edit.value
       sync()
     }
@@ -195,6 +213,7 @@ function outputs(){
       edit.oninput=()=>{
         if(!edit.value.trim()) return
         item.answer=''
+        if(item.value.trim().toLowerCase()!==edit.value.trim().toLowerCase()) item.done=false
         item.value=edit.value.trim()
         const row=$('results').children[items.indexOf(item)]
         row.querySelector('input').value=item.value
@@ -210,6 +229,7 @@ function outputs(){
   $('questionsTab').querySelector('span').textContent=open
   $('reviewTab').querySelector('span').textContent=items.length
 }
+let reviewedSource=''
 let priorWork=[]
 function start(data){
   const completed=[...priorWork,...items].filter(i=>i.done && i.status==='Confirmed')
@@ -243,6 +263,11 @@ function preserveReview(){
 }
 input.oninput=()=>{
   $('notice').textContent=''
+  $('notCaptured')?.remove()
+  if(!restoring && items.some(i=>i.done) && !confirm('Editing starts a revision. Only unchanged tasks keep their checkmarks. Continue?')){
+    input.value=reviewedSource
+    return
+  }
   preserveReview()
   activate($('reviewTab'))
   if(restoring) priorWork=[]
@@ -443,7 +468,7 @@ function loadScript(src){
 }
 $('export').onclick=async()=>{
   const button=$('export')
-  const title=$('title').value.trim() || 'Project brief'
+  const title=$('title').value.replace(/(?:\s*· Revision)+\s*$/i,'').trim().replace(/^Untitled project$/i,'') || 'Project brief'
   const snapshot=items.map(i=>({...i,prompt:pending(i)?questionFor(i):null}))
   if(snapshot.some(i=>['Confirmed','Excluded'].includes(i.status) && !i.value.trim())){
     $('pdfStatus').textContent='Fill in empty decisions before exporting.'
@@ -522,10 +547,12 @@ $('compare').onclick=()=>{
     element('strong',quote,card)
     if(same) continue
     const field=element('select','',card)
+    element('label','Category',card).append(field)
     field.setAttribute('aria-label','Category for '+quote)
     for(const name of Object.keys(prompts)) field.add(new Option(name,name))
     field.value=existing?.field || match?.field || 'Features'
     const target=element('select','',card)
+    element('label','Previous decision',card).append(target)
     target.setAttribute('aria-label','Previous decision for '+quote)
     function refresh(){
       target.replaceChildren(new Option('Keep existing decisions · Add separately',''))
@@ -535,36 +562,54 @@ $('compare').onclick=()=>{
         target.add(new Option('Replace: '+evidence,String(index)))
       })
     }
-    field.onchange=refresh
     refresh()
     if(existing) target.value=String(items.indexOf(existing))
     const decision=element('select','',card)
+    element('label','Client decision',card).append(decision)
     decision.setAttribute('aria-label','Decision for '+quote)
     decision.add(new Option('Ask client first','Unclear'))
     decision.add(new Option('Approved by client','Confirmed'))
     decision.add(new Option('Exclude from scope','Excluded'))
-    if(review.refusal.test(quote)) decision.options[1].disabled=true
-    rows.push({quote,field,target,decision})
+    if(review.refusal.test(quote) || review.removal(quote)) decision.options[1].disabled=true
+    const retained=element('label','Work to keep from the replaced decision (leave blank for full removal)',card)
+    const keep=element('input','',retained)
+    keep.placeholder='Example: Keep the menu'
+    retained.hidden=true
+    if(review.removal(quote)){
+      target.options[0].text='Select the decision being removed'
+      element('small','Choose the original decision and exclude the removed work. You can keep part of a combined task.',card)
+    }
+    function showRetained(){
+      retained.hidden=!(review.removal(quote) && decision.value==='Excluded' && target.value!=='')
+    }
+    target.onchange=()=>{keep.value='';showRetained()}
+    decision.onchange=showRetained
+    field.onchange=()=>{refresh();keep.value='';showRetained()}
+    rows.push({quote,field,target,decision,keep,retained})
     card.onchange=()=>$('changeStatus').textContent=''
   }
   if(!rows.length) return
   action(diff,'Copy change request',button=>{
-    const lines=rows.map(({quote,target,decision})=>{
+    const lines=rows.map(({quote,target,decision,keep,retained})=>{
       const old=items[target.value]
-      return (old?'Replace “'+target.selectedOptions[0].text.replace('Replace: ','')+'” with ':'Add ')+'“'+quote+'” ('+decision.selectedOptions[0].text+')'
+      return (old?'Replace “'+target.selectedOptions[0].text.replace('Replace: ','')+'” with ':'Add ')+'“'+quote+'” ('+decision.selectedOptions[0].text+')'+(!retained.hidden && keep.value.trim()?' · Keep: '+keep.value.trim():'')
     })
     copy(button,['Please verify these scope changes before we proceed:',...lines,'Does this affect our agreed price or delivery date?'].join('\n'))
   })
   action(diff,'Save new revision',()=>{
     const next=structuredClone(items)
     const used=new Set()
-    for(const {quote,field,target,decision} of rows){
+    for(const {quote,field,target,decision,keep,retained} of rows){
       const previous=items[target.value]
+      if(review.removal(quote) && decision.value==='Excluded' && (!previous || previous.status!=='Confirmed')){
+        $('changeStatus').textContent='Select the approved decision this removal replaces. The original stays in Projects.'
+        return
+      }
       if(previous && used.has(previous)){
         $('changeStatus').textContent='Choose a different decision for each replacement.'
         return
       }
-      if(decision.value==='Confirmed' && review.refusal.test(quote)){
+      if(decision.value==='Confirmed' && (review.refusal.test(quote) || review.removal(quote))){
         $('changeStatus').textContent='This sounds like a removal. Choose Exclude from scope or ask the client first.'
         return
       }
@@ -574,6 +619,9 @@ $('compare').onclick=()=>{
         if(pending(entry) && !pending(previous)){
           $('changeStatus').textContent='Keep the original decision until the client approves its replacement.'
           return
+        }
+        if(!retained.hidden && keep.value.trim()){
+          next.push({...entry,value:keep.value.trim(),original:previous.value,status:'Confirmed',quote:previous.quote || previous.value})
         }
         next[Number(target.value)]=entry
       }else{

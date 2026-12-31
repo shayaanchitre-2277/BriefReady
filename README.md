@@ -33,3 +33,7 @@ Name the project, verify decisions, update delivery progress, then select Downlo
 Use Node 22 and npm ci. Run npm test for offline regression and HTTP fixture tests. Start with npm start. For a public Node host set PUBLIC_DEMO=true in the host environment before starting. The server uses the supplied PORT, hides Gemini, skips the private .env file and rejects review API calls. Deploy without keys. Use HTTPS for clipboard and project IDs. Browser storage is specific to each origin.
 
 Try example, inspect the two payment quotes, select the client's preferred option, then open the checklist and mark a task complete. Show the remaining questions and export the client PDF. Edit the request and reopen the previous review from Projects to demonstrate recovery.
+
+## Review limits
+
+The server accepts up to six valid AI requests per rolling minute across each running instance. A restart resets this counter. A 429 response leaves browser review available. Projects are stored locally. Check the source passages flagged as uncaptured before sharing. For removals, choose the previous confirmed decision and Exclude from scope. Enter any retained work when replacing a combined task.

@@ -101,3 +101,14 @@ review.clarification=function(item){
   }
   return questions[item.field] || 'Could you clarify '+subject+'?'
 }
+
+// Preserve unclassified client language for human review, without creating tasks.
+review.unmatched=function(text,items){
+  const evidence=items.flatMap(i=>i.choices || [i]).map(i=>i.quote).filter(Boolean)
+  const sentences=text.split(/(?<!\brs)\.(?!\d)|[!?;\n]+/i).map(s=>s.trim()).filter(Boolean)
+  return [...new Set(sentences.filter(s=>!evidence.some(q=>q.includes(s) || s.includes(q))))]
+}
+
+review.removal=function(text){
+  return /^(?:please\s+)?(?:remove|drop|omit|skip|exclude|delete|no longer need|no|we (?:don['’]t|do not|no longer) need)\b/i.test(text.trim())
+}
