@@ -64,30 +64,6 @@ function dashboard(){
  currentRoom.showModal()
 }
 $('metrics').onclick=dashboard
-$('language').onclick=()=>{
- const hi=document.documentElement.lang!=='hi'
- document.documentElement.lang=hi?'hi':'en'
- for(const [id,en,hindi] of [
- ['history','Projects','प्रोजेक्ट'],['new','+ New brief','+ नया ब्रीफ़'],['help','How it works','कैसे काम करता है'],
- ['run','Review request →','अनुरोध जाँचें →'],['sample','Try example ↗','उदाहरण देखें ↗'],['clear','Clear','साफ़ करें'],
- ['brief','Copy brief','ब्रीफ़ कॉपी करें'],['ask','Copy questions','सवाल कॉपी करें'],['changes','Compare follow-up ↗','बदलाव देखें ↗'],
- ['export','Download PDF ↓','PDF डाउनलोड करें ↓'],['metrics','Insights','आँकड़े'],['language','हिन्दी','English'],
- ['reviewTab','Review','समीक्षा'],['briefTab','Brief','ब्रीफ़'],['tasksTab','Checklist','कार्य सूची'],['questionsTab','Questions','सवाल']]){
- const button=$(id)
- if(button.firstChild?.nodeType===3)button.firstChild.nodeValue=(hi?hindi:en)+' '
- }
- for(const [id,english,hindi] of [
- ['libraryTitle','Project history','प्रोजेक्ट इतिहास'],['upload','Sync existing local projects','स्थानीय प्रोजेक्ट सिंक करें'],
- ['logout','Sign out','साइन आउट'],['signup','Create account','खाता बनाएँ'],['refresh','Refresh / Retry sync','फिर से सिंक करें'],
- ['createSpace','Create empty workspace','नई कार्यस्थली बनाएँ'],['openSpace','Open / refresh','खोलें / ताज़ा करें'],
- ['addShared','Add current request','वर्तमान अनुरोध जोड़ें'],['tasksTab','Checklist','कार्य सूची'],
- ['shareRoom','Live room','लाइव रूम'],['clockStart','Start timer','टाइमर शुरू करें'],['clockStop','Finish brief','ब्रीफ़ पूरा करें']
- ]){
-  const el=$(id)
-  if(el && !el.children.length) el.textContent=hi?hindi:english
- }
- if(items.length) render(items)
-}
 ;(function setupRoom(){
  if(!$('ai') || $('ai').hidden)return
  let id=location.hash.match(/^#room=([a-f0-9]{48})$/)?.[1]

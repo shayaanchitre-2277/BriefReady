@@ -1,8 +1,3 @@
-const translations={
- 'Deliverable':'डिलिवरेबल','Features':'सुविधाएँ','Deadline':'समय सीमा','Budget':'बजट','Content owner':'सामग्री की ज़िम्मेदारी','Design':'डिज़ाइन','Acceptance criteria':'स्वीकृति के मानदंड',
- Confirmed:'पुष्टि हुई',Excluded:'दायरे से बाहर',Missing:'जानकारी बाकी',Unclear:'अस्पष्ट','In scope':'दायरे में','Out of scope':'दायरे से बाहर','To be confirmed':'पुष्टि बाकी'
-}
-function localLabel(value){return document.documentElement.lang==='hi'?translations[value]||value:value}
 const $ = id => document.getElementById(id)
 const input = $('request')
 const prompts = {
@@ -67,10 +62,10 @@ function render(data){
     const status = element('select','',row)
     status.setAttribute('aria-label',item.field+' status · '+context)
     for(const name of ['Confirmed','Unclear','Missing','Excluded']){
-      status.add(new Option(localLabel(name),name,false,item.status===name))
+      status.add(new Option(name,name,false,item.status===name))
     }
     row.setAttribute('aria-label',context)
-    element('b',item.title || localLabel(item.field),row)
+    element('b',item.title || item.field,row)
     if(item.choices){
       element('p',item.question || 'Which instruction should we follow?',row)
       function decide(value,excluded=false){
@@ -175,8 +170,6 @@ tabs.forEach((tab,index)=>{
 })
 const pending = item=>['Missing','Unclear'].includes(item.status)
 function questionFor(item){
-  if(document.documentElement.lang==='hi' && item.choices) return 'इनमें से कौन सा निर्देश मानें? '+item.choices.map(c=>c.quote).join(' / ')
-  if(document.documentElement.lang==='hi') return (item.choices?.map(c=>c.quote).join(' / ') || item.quote || '')+' '+(hindiPrompts[item.field] || 'कृपया इसकी पुष्टि करें।')
   return review.clarification(item) || prompts[item.field] || 'Could you clarify '+item.field+'?'
 }
 function updateProgress(){
@@ -242,14 +235,14 @@ function outputs(){
   updateTasks()
   const blockers=[...new Set(items.filter(i=>pending(i) && (i.choices || ['Deliverable','Features','Budget','Deadline'].includes(i.field))).map(i=>i.field))]
   $('estimate').hidden=!items.some(pending)
-  $('estimate').textContent=document.documentElement.lang==='hi'?(blockers.length?'अनुमान से पहले स्पष्ट करें: '+blockers.map(localLabel).join(', '):'अनुमान से पहले विवरण जाँचें।'):blockers.length?'Before estimating, clarify: '+blockers.join(', '):'Verify the remaining details before sharing an estimate.'
+  $('estimate').textContent=blockers.length?'Before estimating, clarify: '+blockers.join(', '):'Verify the remaining details before sharing an estimate.'
   const open=questions.children.length
   for(const [status,title] of [['Confirmed','In scope'],['Excluded','Out of scope'],['Pending','To be confirmed']]){
     const group=items.filter(i=>pending(i)?status==='Pending':i.status===status)
     if(!group.length) continue
-    element('h3',localLabel(title),draft)
+    element('h3',title,draft)
     for(const item of group){
-      const label=element('label',localLabel(item.field),draft)
+      const label=element('label',item.field,draft)
       if(item.resolution && item.quote) element('small','Original: '+item.quote+' · Client reply: '+item.resolution,label)
       if(pending(item)){
         action(label,'Answer question →',()=>{
