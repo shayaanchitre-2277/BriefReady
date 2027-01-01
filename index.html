@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BriefReady · Brief studio</title>
-<link rel="stylesheet" href="style.css?v=header3">
+<link rel="stylesheet" href="style.css?v=timer10">
 <a class="skip" href="#request">Skip to client request</a><dialog id="landing" aria-labelledby="headline">
 <div class="bar"><strong><em aria-hidden="true">✓</em> BriefReady</strong><button id="enterLogin" hidden>Sign in</button></div>
 <div id="pitch"><h1 id="headline">Know what to build<br>before you quote<span>.</span></h1>
@@ -56,10 +56,10 @@
 <small role="status" id="changeStatus"></small>
 </dialog>
 
-<dialog id="stats" aria-labelledby="statsHeading"><h2 id="statsHeading">This browser</h2><div id="numbers"></div><h3>Compare your time</h3><p>Start before pasting a request. Stop when your brief is ready. Compare with your own manual time for the same task.</p>
-<label>Manual minutes <input id="baseline" type="number" step="any" min="0.01"></label>
-<button id="clockStart">Start timer</button> <button id="clockStop" disabled>Finish brief</button>
-<p id="elapsed" role="status"></p><form method="dialog"><button>Close</button></form></dialog>
+<dialog id="stats" aria-labelledby="statsHeading"><div class="insightsHead"><h2 id="statsHeading">Insights</h2><form method="dialog"><button aria-label="Close insights" title="Close">×</button></form></div><div id="numbers"></div><h3>Compare your time</h3><p>Start before pasting a request. Stop when your brief is ready. Compare with your own manual time for the same task.</p>
+<label>Manual minutes <input id="baseline" type="number" step="any" min="0.01" required></label>
+<div class="timerActions"><button id="clockStart">Start timer</button> <button id="clockStop" disabled>Finish brief</button>
+</div><p id="elapsed" role="status"></p></dialog>
 <dialog id="room" aria-labelledby="roomTitle"><h2 id="roomTitle">Live scope room</h2>
 <p>Anyone with the link can read and edit this request and comment. Use synthetic data. Rooms expire after 30 minutes or a server restart. Local decisions stay private.</p>
 <button id="hostRoom">Share current request</button>

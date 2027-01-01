@@ -162,3 +162,13 @@ input[type=checkbox]{width:20px;height:20px;vertical-align:middle}
  header .tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
  #extras{grid-column:1/-1;grid-row:2;border-top:1px solid var(--line);padding-top:4px}
 }
+
+.insightsHead,.timerActions{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.insightsHead button{font:24px/1 system-ui;width:44px;height:44px;padding:0}
+#stats label{display:block;font-weight:600}
+#baseline{display:block;width:100%;min-width:0;padding:12px;margin:7px 0 16px;font:16px system-ui;border:1px solid #aaa7bf;border-radius:10px}
+.timerActions{flex-wrap:wrap}
+.timerActions button{flex:1 1 130px;min-height:46px}
+.timerActions button:enabled{background:var(--accent);color:white}
+.timerActions button:disabled{opacity:.65;cursor:default}
+#elapsed:empty{display:none}
