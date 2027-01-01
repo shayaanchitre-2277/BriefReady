@@ -14,38 +14,54 @@ const hindiPrompts={
  Design:'डिज़ाइन के लिए कौन से उदाहरण पसंद हैं?',
  'Acceptance criteria':'काम को मंज़ूरी देने से पहले क्या जाँचना है?'
 }
-let began=0
-$('clockStart').onclick=()=>{
- if(!$('baseline').value || !$('baseline').reportValidity())return $('baseline').focus()
- began=performance.now()
- $('baseline').disabled=true
- $('clockStart').disabled=true
- $('clockStop').disabled=false
- $('elapsed').textContent='Timing in this tab. Return to Insights when finished.'
- $('stats').close()
-}
-$('clockStop').onclick=()=>{
- const seconds=Math.round((performance.now()-began)/1000)
- const difference=Math.round(Number($('baseline').value)*60)-seconds
- $('elapsed').textContent=seconds+'s measured · '+Math.abs(difference)+'s '+(difference>=0?'faster':'slower')+' than your entered baseline.'
- $('clockStop').disabled=true
- $('clockStart').disabled=$('baseline').disabled=false
-}
 function dashboard(){
- const records=Object.keys(projectStore).filter(k=>k.startsWith(prefix)).map(k=>readProject(k.slice(prefix.length))).filter(Boolean)
- const reviewed=records.filter(r=>r.items.length)
- const all=reviewed.flatMap(r=>r.items)
  const box=$('numbers')
  box.replaceChildren()
- element('p',reviewed.length+' reviewed · '+(records.length-reviewed.length)+' drafts · revisions counted separately',box)
- for(const mode of ['local','Gemini']) element('p',mode+' reviews since tracking began: '+(localStorage.getItem('briefready:usage:'+mode)||0),box)
- const conflicts=all.filter(i=>i.choices && pending(i))
- element('h3',conflicts.length+' unresolved conflicts',box)
- for(const field of new Set(conflicts.map(i=>i.field))) element('p',field+' · '+conflicts.filter(i=>i.field===field).length,box)
- const tasks=all.filter(i=>i.status==='Confirmed' && ['Deliverable','Features'].includes(i.field))
- element('p',tasks.filter(i=>i.done).length+' of '+tasks.length+' confirmed work entries complete',box)
- element('p','Based on this browser profile only. No usage data is sent.',box)
- $('stats').showModal()
+ const source=input.value.trim()
+ const findings=items.map(i=>({field:i.field,status:i.status,value:i.value}))
+ const snapshot=JSON.stringify(findings)
+ const unchanged=()=>source===input.value.trim() && snapshot===JSON.stringify(items.map(i=>({field:i.field,status:i.status,value:i.value})))
+ const currentRoom=$('stats')
+ element('p','Compare the original message with your decisions before you send a quote.',box)
+ if(!source || !items.length){
+   element('p','Review a client request first.',box)
+   action(box,'Go to request',()=>{currentRoom.close();input.focus()})
+ }else{
+   const open=items.filter(pending)
+   const conflicts=open.filter(i=>i.choices)
+   element('b',conflicts.length+' conflicts · '+open.length+' open questions',box)
+   if(open.length)action(box,'View questions',()=>{currentRoom.close();activate($('questionsTab'));$('questionsTab').focus()})
+   if($('ai') && !$('ai').hidden){
+     const run=action(box,'Check scope with Gemini',async()=>{
+       if(!unchanged())return note.textContent='Reopen Insights for the current project.'
+       if(!confirm('Send the original request and edited decisions to Gemini? Free-tier data may be used for training. Use synthetic or public requests only.'))return
+       run.disabled=true
+       panel.replaceChildren()
+       note.textContent='Checking assumptions and delivery risks…'
+       try{
+         const response=await fetch('/review',{method:'POST',headers:{'Content-Type':'application/json',...authHeaders()},body:JSON.stringify({text:source,decisions:findings})})
+         if(!response.ok)throw Error(response.status===429?'AI quota reached. Try later.':response.status===400?'Shorten the brief and try again.':'AI unavailable. Your local review is still available.')
+         const risks=await response.json()
+         if(!run.isConnected || !unchanged())return
+         note.textContent=risks.length?'Gemini suggestions · Verify each quote before sharing.':'No additional risks flagged. Verify the scope with your client.'
+         for(const r of risks){
+           const card=element('article','',panel)
+           element('b',r.risk,card)
+           element('blockquote','“'+r.quote+'”',card)
+           element('p',r.impact,card)
+           element('strong',r.ask,card)
+         }
+         if(risks.length)action(panel,'Copy client questions',button=>copy(button,risks.map(r=>r.ask).join('\n')))
+       }catch(e){note.textContent=e.message}
+       finally{run.disabled=false}
+     })
+     run.id='scopeAI'
+     const note=element('p','Only runs when you approve. Sends the request and decisions to Gemini.',box)
+     note.setAttribute('role','status')
+     const panel=element('div','',box)
+   }else element('p','AI scope checks are available on Render.',box)
+ }
+ currentRoom.showModal()
 }
 $('metrics').onclick=dashboard
 $('language').onclick=()=>{

@@ -172,3 +172,10 @@ input[type=checkbox]{width:20px;height:20px;vertical-align:middle}
 .timerActions button:enabled{background:var(--accent);color:white}
 .timerActions button:disabled{opacity:.65;cursor:default}
 #elapsed:empty{display:none}
+
+#numbers button{margin:10px 5px 0 0}
+#scopeAI{background:var(--accent);color:white}
+#scopeAI:disabled{opacity:.65}
+#numbers article{background:#f6f5ff;border-radius:14px;padding:16px;margin-bottom:12px;overflow-wrap:anywhere}
+#numbers blockquote{margin:12px 0;border-left:3px solid var(--accent);padding-left:12px;color:#494662}
+#numbers strong{font-size:16px;letter-spacing:normal;color:#38229d}
