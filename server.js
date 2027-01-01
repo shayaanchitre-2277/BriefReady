@@ -93,7 +93,7 @@ async function analyze(text){
   if(candidate?.finishReason!=='STOP') throw Error('Incomplete answer')
   return validate(text,JSON.parse(candidate.content.parts.filter(p=>!p.thought).map(p=>p.text).join('')))
 }
-const files={'/':'index.html','/style.css':'style.css','/app.js':'app.js','/review.js':'review.js'}
+const files={'/cloud.js':'cloud.js','/':'index.html','/style.css':'style.css','/app.js':'app.js','/review.js':'review.js'}
 files['/notices.txt']='notices.txt'
 files['/NotoDev-Regular.ttf']='NotoDev-Regular.ttf'
 for(const name of ['pdfmake.min.js','vfs_fonts.js']){
@@ -111,6 +111,11 @@ function retryDelay(now){
 }
 const server=http.createServer(async(req,res)=>{
   req.url=req.url.split('?')[0]
+  if(req.url==='/cloud-config'){
+    const key=process.env.FIREBASE_WEB_API_KEY
+    if(publicDemo || !key) return res.writeHead(404).end()
+    return res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify({key}))
+  }
   if(Object.hasOwn(files,req.url)){
     const file=files[req.url]
     res.setHeader('Content-Type',file.endsWith('.ttf')?'font/ttf':({'txt':'text/plain','html':'text/html','css':'text/css','js':'text/javascript'})[file.split('.').at(-1)]+'; charset=utf-8')
