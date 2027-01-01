@@ -7,6 +7,7 @@
   let table=''
   const notice=message=>$('cloudNotice').textContent=message
   let token=''
+  authHeaders=()=>token?{Authorization:'Bearer '+token}:{}
   let timer, debounce, uid, busy=false, syncing=false
   const dirty=new Set()
   const link=id=>'briefready:sync:'+id

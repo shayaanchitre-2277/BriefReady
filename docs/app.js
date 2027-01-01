@@ -148,6 +148,7 @@ tabs.forEach((tab,index)=>{
 })
 const pending = item=>['Missing','Unclear'].includes(item.status)
 function questionFor(item){
+  if(document.documentElement.lang==='hi') return (item.choices?.map(c=>c.quote).join(' / ') || item.quote || '')+' '+(hindiPrompts[item.field] || 'कृपया इसकी पुष्टि करें।')
   return review.clarification(item) || prompts[item.field] || 'Could you clarify '+item.field+'?'
 }
 function updateProgress(){
@@ -273,6 +274,7 @@ function start(data){
 $('run').onclick=()=>{
   if(!input.value.trim()) return input.focus()
   $('notice').textContent='Local rules · Verify the draft.'
+  recordReview('local')
   start(review(input.value))
 }
 $('sample').onclick=()=>{
@@ -326,13 +328,14 @@ $('ai').onclick=async()=>{
   $('ai').disabled=true
   $('notice').textContent='Reviewing with Gemini…'
   try{
-    const response=await fetch('/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})})
+    const response=await fetch('/review',{method:'POST',headers:{'Content-Type':'application/json',...authHeaders()},body:JSON.stringify({text})})
     if(response.status===429) throw Error('AI quota reached. Use local review.')
     if(response.status===503) throw Error('AI key missing on server. Use Review request for local analysis.')
     if(!response.ok) throw Error()
     const data=await response.json()
     if(requestVersion!==version) return
     if(text===input.value){
+      recordReview('Gemini')
       start(data)
       $('notice').textContent='Gemini draft · Check each quote before sharing.'
     }else $('notice').textContent='Request changed. Run again.'
@@ -404,6 +407,7 @@ function saveProject(){
   const project={id:activeId,title:$('title').value,text:input.value,items,tab,updated:Date.now()}
   try{
     localStorage.setItem(prefix+activeId,JSON.stringify(project))
+    window.dispatchEvent(new CustomEvent("brief-saved",{detail:activeId}))
     $('saved').classList.remove('warning')
     $('saved').textContent='Saved locally'
     rememberTab(tab)

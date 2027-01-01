@@ -93,7 +93,8 @@ async function analyze(text){
   if(candidate?.finishReason!=='STOP') throw Error('Incomplete answer')
   return validate(text,JSON.parse(candidate.content.parts.filter(p=>!p.thought).map(p=>p.text).join('')))
 }
-const files={'/cloud.js':'cloud.js','/':'index.html','/style.css':'style.css','/app.js':'app.js','/review.js':'review.js'}
+const rooms=require('./rooms')
+const files={'/extras.js':'extras.js','/cloud.js':'cloud.js','/':'index.html','/style.css':'style.css','/app.js':'app.js','/review.js':'review.js'}
 files['/notices.txt']='notices.txt'
 files['/NotoDev-Regular.ttf']='NotoDev-Regular.ttf'
 for(const name of ['pdfmake.min.js','vfs_fonts.js']){
@@ -109,8 +110,27 @@ function retryDelay(now){
   calls.push(now)
   return 0
 }
+const quotas=new Map()
+async function accountDelay(req){
+  if(!req.headers.authorization)return 0
+  const key=process.env.FIREBASE_WEB_API_KEY
+  if(!key || !req.headers.authorization.startsWith('Bearer '))return -1
+  const response=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key='+encodeURIComponent(key),{
+    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:req.headers.authorization.slice(7)}),signal:AbortSignal.timeout(7000)
+  })
+  if(!response.ok)return -1
+  const id=(await response.json()).users?.[0]?.localId
+  if(!id)return -1
+  const now=Date.now()
+  for(const [user,entries] of quotas)if(entries.at(-1)<=now-60000)quotas.delete(user)
+  const recent=(quotas.get(id)||[]).filter(t=>t>now-60000)
+  if(recent.length>=3)return Math.ceil((recent[0]+60000-now)/1000)
+  quotas.set(id,[...recent,now])
+  return 0
+}
 const server=http.createServer(async(req,res)=>{
   req.url=req.url.split('?')[0]
+  if(!publicDemo && req.url==='/room')return rooms(req,res)
   if(req.url==='/cloud-config'){
     const key=process.env.FIREBASE_WEB_API_KEY
     if(publicDemo || !key) return res.writeHead(404).end()
@@ -135,7 +155,9 @@ const server=http.createServer(async(req,res)=>{
     }
     const {text}=JSON.parse(body)
     if(typeof text!=='string'||!text.trim()||text.length>8000) return res.writeHead(400).end()
-    const retry=retryDelay(Date.now())
+    const userDelay=await accountDelay(req)
+    if(userDelay<0)return res.writeHead(401).end()
+    const retry=userDelay||retryDelay(Date.now())
     if(retry) return res.writeHead(429,{'Retry-After':String(retry)}).end()
     res.end(JSON.stringify(await analyze(text)))
   }catch(error){res.writeHead(error.status===429?429:502).end()}

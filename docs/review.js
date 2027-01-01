@@ -13,18 +13,18 @@ function review(text) {
     }else clauses.push(fragment)
   }
   const fields = [
-    ['Deliverable', /\b(websites?|site|app|logos?|dashboard|brochure|video|posters?|landing page)\b/i],
-    ['Features', /\b(hosting|maintenance|menu|form|ordering|payments?|upi|login|checkout|booking|search|cart|gallery)\b/i],
-    ['Deadline', /\b((?:prototype|launch|delivery|handover|draft|go live|milestone|phase \d+)\b.*\d|go live on|asap|soon|quickly|by|deadline|monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|launch date)\b/i],
-    ['Budget', /(?:\b(?:budget|spending limit|fixed fee|cost cap)\b|(?:₹|\b(?:rs\.?|inr|usd)|\$)\s*\d)/i],
+    ['Deliverable', /वेबसाइट|ऐप|लोगो|\b(websites?|site|app|logos?|dashboard|brochure|video|posters?|landing page)\b/i],
+    ['Features', /लॉगिन|मेन्यू|भुगतान|बुकिंग|गैलरी|\b(hosting|maintenance|menu|form|ordering|payments?|upi|login|checkout|booking|search|cart|gallery)\b/i],
+    ['Deadline', /समय सीमा|तारीख|\b((?:prototype|launch|delivery|handover|draft|go live|milestone|phase \d+)\b.*\d|go live on|asap|soon|quickly|by|deadline|monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|launch date)\b/i],
+    ['Budget', /बजट|(?:\b(?:budget|spending limit|fixed fee|cost cap)\b|(?:₹|\b(?:rs\.?|inr|usd)|\$)\s*\d)/i],
     ['Content owner', /\b(provides?|sends?|supplies|supply|writes?|responsible)\b.*\b(content|photos|copy|text|images)\b/i],
     ['Design', /\b(modern|simple|clean|minimal|style|design)\b/i],
     ['Acceptance criteria', /\b(approved when|complete when|done when|must pass)\b/i]
   ]
   for (const [field, pattern] of fields) {
     for (const quote of clauses.filter(s => pattern.test(s))) {
-      const excluded = refusal.test(quote) && !(field==='Budget' && /no more than/i.test(quote))
-      const vague = /\b(optional|perhaps|potentially|maybe|can we|could|possibly|later|might|asap|soon|quickly|next monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow)\b/i.test(quote)
+      const excluded = (refusal.test(quote) || /नहीं|बिना|\b(?:nahi|nahin)\b/i.test(quote)) && !(field==='Budget' && /no more than/i.test(quote))
+      const vague = /शायद|बाद में|जल्दी/i.test(quote) || /\b(optional|perhaps|potentially|maybe|can we|could|possibly|later|might|asap|soon|quickly|next monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow)\b/i.test(quote)
       const unclear = quote.endsWith('?') || vague || field === 'Design' || (field==='Budget' && (!/\d/.test(quote) || /around|approx|roughly|about/i.test(quote))) || (field === 'Deadline' && !/\d/.test(quote))
       const parts = quote.split(/ with /i)
       const value = parts.length===2 && /website|app|site/i.test(parts[0]) && fields[1][1].test(parts[1])

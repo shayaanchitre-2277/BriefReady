@@ -43,3 +43,8 @@ The server accepts up to six valid AI requests per rolling minute across each ru
 ## Public demo regression tests
 
 Run npm ci, then npx playwright install chromium and npm run test:demos. Each test starts in an isolated browser context. Both sites must be online. The tests exercise local review, saved revisions and PDF download without using Gemini.
+
+[API reference and proposed business model](API.md)
+
+Live room shares only the source message on Render. Use synthetic requests. Insights counts saved reviews and revisions on this browser. Hindi mode covers core controls and question prompts. It does not translate the entire application.
+[Watch the recorded bakery walkthrough (WebM)](BriefReady-Walkthrough.webm)
