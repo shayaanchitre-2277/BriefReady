@@ -84,3 +84,11 @@ assert.equal(mergeScope('one\ntwo','A\ntwo','one\nB'),'A\nB')
 assert.equal(mergeScope('one','A','B'),null)
 assert.equal(mergeScope('one','one','one\ntwo'),'one\ntwo')
 assert.equal(mergeScope('one','A','one\ntwo'),null)
+
+const coffeeText="I want to create a website for my coffee shop. It will be named the New Starbucks. I want to create a website: full stack, backend, frontend, and database. Help me to manage my online customers and also book their reservations."
+const coffee=review(coffeeText)
+assert.deepEqual(review.unmatched(coffeeText,coffee),[])
+assert.equal(coffee.find(i=>i.field==='Project name').value,'the New Starbucks')
+for(const phrase of ['backend','frontend','database','manage my online customers','book their reservations']){
+  assert(coffee.some(i=>i.field==='Features' && i.status==='Confirmed' && i.quote.includes(phrase) && coffeeText.includes(i.quote)),phrase)
+}
