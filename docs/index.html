@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BriefReady · Brief studio</title>
-<link rel="stylesheet" href="style.css?v=a1a92d4">
+<link rel="stylesheet" href="style.css?v=header3">
 <a class="skip" href="#request">Skip to client request</a><dialog id="landing" aria-labelledby="headline">
 <div class="bar"><strong><em aria-hidden="true">✓</em> BriefReady</strong><button id="enterLogin" hidden>Sign in</button></div>
 <div id="pitch"><h1 id="headline">Know what to build<br>before you quote<span>.</span></h1>
@@ -13,7 +13,7 @@
 <button id="demoHome">Try example ↗</button></div>
 <div id="access" hidden><button id="backHome">← Back</button><h2 id="accessTitle">Sign in</h2><p>Use your BriefReady account to sync projects across devices.</p></div>
 </dialog>
-<header><div class="bar"><strong><em aria-hidden="true">✓</em> BriefReady</strong><div class="tools"><button id="history">Projects</button><button id="new">+ New brief</button><button id="help">How it works</button></div></div></header>
+<header><div class="bar"><strong><em aria-hidden="true">✓</em> BriefReady</strong><div class="tools"><button id="history">Projects</button><nav id="extras" aria-label="More tools"><button id="metrics">Insights</button> <button id="shareRoom" hidden>Live room</button> <button id="language">हिन्दी</button></nav><button id="new">+ New brief</button><button id="help">How it works</button></div></div></header>
 <dialog id="guide" aria-labelledby="guideHeading"><h2 id="guideHeading">How it works</h2><p>Paste one request and review it locally. Select a quote to find the original wording. Choose between conflicting instructions only after checking with your client.</p><p>Edit a decision and set its status to Confirmed to remove the question. Projects autosave in this browser. Use Projects to reopen or delete them. Copy your brief to keep a separate backup.</p><form method="dialog"><button>Got it</button></form></dialog>
 <dialog id="library" aria-labelledby="libraryTitle">
 <div class="bar"><h2 id="libraryTitle">Project history</h2><form method="dialog"><button>Close</button></form></div>
@@ -29,7 +29,7 @@
 <div id="diff"></div>
 <small role="status" id="changeStatus"></small>
 </dialog>
-<nav id="extras" aria-label="More tools"><button id="metrics">Insights</button> <button id="shareRoom" hidden>Live room</button> <button id="language">हिन्दी</button></nav>
+
 <dialog id="stats" aria-labelledby="statsHeading"><h2 id="statsHeading">This browser</h2><div id="numbers"></div><h3>Compare your time</h3><p>Start before pasting a request. Stop when your brief is ready. Compare with your own manual time for the same task.</p>
 <label>Manual minutes <input id="baseline" type="number" step="any" min="0.01"></label>
 <button id="clockStart">Start timer</button> <button id="clockStop" disabled>Finish brief</button>

@@ -149,3 +149,16 @@ input[type=checkbox]{width:20px;height:20px;vertical-align:middle}
 #access{max-width:410px;margin:20px auto}
 #access h2{margin-top:24px}
 #access form button[hidden]{display:none}
+
+#extras{display:flex;align-items:center;gap:6px}
+#extras button{background:transparent;color:var(--accent)}
+#extras button:hover{background:#efedff}
+@media(max-width:1000px){
+ header .bar{flex-wrap:wrap}
+ header .tools{width:100%;flex-wrap:wrap}
+ #extras{flex:1;justify-content:space-around}
+}
+@media(max-width:610px){
+ header .tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #extras{grid-column:1/-1;grid-row:2;border-top:1px solid var(--line);padding-top:4px}
+}
