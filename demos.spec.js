@@ -6,9 +6,11 @@ for(const url of ['https://briefready-innovators.onrender.com/','https://shayaan
     test.beforeEach(async ({page})=>{
       test.setTimeout(90000)
       await page.goto(url,{waitUntil:'domcontentloaded'})
-      await page.getByRole('button',{name:/Try example/}).click()
+      await page.locator('#demoHome').click()
       await expect(page.getByRole('tab',{name:'Checklist 0/2'})).toBeVisible()
       await expect(page.getByRole('tab',{name:'Questions 6'})).toBeVisible()
+      await expect(page.locator('#readiness')).toContainText('29%')
+      await expect(page.locator('#firewallTrace summary')).toContainText('quotes verified')
     })
     test('resolve UPI and download the client brief',async({page})=>{
       const choice=page.getByRole('button',{name:/Use this decision: Actually.*UPI/})
