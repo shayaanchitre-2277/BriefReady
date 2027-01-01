@@ -9,6 +9,17 @@
 <dialog id="library" aria-labelledby="libraryTitle">
 <div class="bar"><h2 id="libraryTitle">Project history</h2><form method="dialog"><button>Close</button></form></div>
 <p>Saved in this browser on this device. Clearing site data removes your projects.</p>
+<section id="cloud" hidden aria-label="Private cloud backups">
+<h3>Cloud backups</h3>
+<p>Local projects are visible to this browser profile. Only the selected project is uploaded. Restoring creates a separate local copy.</p>
+<form id="credentials">
+<label>Email <input id="email" type="email" autocomplete="username" required></label>
+<label>Password <input id="password" type="password" autocomplete="current-password" minlength="8" required></label>
+<button>Sign in</button> <button id="signup">Create account</button>
+</form>
+<div id="account" hidden><p id="who"></p><button id="upload">Back up current project</button>
+<button id="refresh">Refresh backups</button> <button id="logout">Sign out</button><div id="backups"></div></div>
+<p id="cloudNotice" role="status"></p></section>
 <div id="recent"></div>
 </dialog>
 <dialog id="change" aria-labelledby="changeTitle">
@@ -47,4 +58,4 @@
 <div class="paper" aria-hidden="true"><div class="sheet"><b></b><hr><hr><hr><hr></div><i>✓</i></div>
 <h3>Your brief starts here</h3>Review a request to see confirmed scope,<br>missing details and questions for your client.</div></div></section></main>
 <footer><a href="notices.txt">Third-party licences and credits</a></footer>
-<script src="review.js"></script><script src="export.js"></script><script src="app.js"></script></html>
+<script src="review.js"></script><script src="export.js"></script><script src="app.js"></script><script src="cloud.js"></script></html>
