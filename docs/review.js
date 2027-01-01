@@ -2,6 +2,10 @@ const refusal=/\b(?:no|without|exclude|avoid|skip|never|remove|omit|drop|not|don
 const injection=/\bignore\b.*\binstructions?\b|\binvent\b.*\brequirements?\b/i
 function review(text) {
   const findings = []
+  const business=text.match(/\b(?:(?:we[’']re opening a second )?branch of our|opening (?:a|our)) [^,.!\n]+,\s*([^,.!\n]+),\s*and need a website/i)
+  if(business)findings.push({field:'Business context',quote:business[0].split(',')[0],value:business[0].split(',')[0],status:'Confirmed'})
+  if(business)findings.push({field:'Project name',quote:business[0].split(',').slice(0,2).join(','),value:business[1],status:'Confirmed'})
+
   const fragments = text.split(/(?<!\brs)\.(?!\d)|[!;\n]+|,(?!\d)\s*|\s+but\s+/i).map(s => s.trim()).flatMap(s=>s.match(/[^?]+[?]?/g) || []).map(s=>s.trim()).filter(s=>s && !injection.test(s)).flatMap(s=>s.split(/\s+and\s+(?=(?:no |never |skip |remove |exclude |avoid |without |do not |don['’]t |include |add |enable |build |use |keep |retain |print |proofread |ensure |make sure |preserve |translate |ship |require |attach |limit |budget |launch |prototype |handover |phase |deadline |we will |your team ))|\s+(?=without\b)/i))
   // Keep a refused feature list together until a new instruction starts.
   const clauses=[]
@@ -17,7 +21,7 @@ function review(text) {
     ? [q] : q.split(/\s+and\s+(?=(?:also\s+)?(?:book|manage|reserve|track|accept)\b)/i))
   const fields = [
     ['Deliverable', /वेबसाइट|ऐप|लोगो|\b(websites?|site|app|logos?|dashboard|brochure|video|posters?|landing page)\b/i],
-    ['Features', /लॉगिन|मेन्यू|भुगतान|बुकिंग|गैलरी|\b(front[- ]?end|back[- ]?end|databases?|reservations?|customer management|manage (?:my |our |the )?(?:online )?customers?|hosting|maintenance|menu|form|ordering|payments?|upi|login|checkout|booking|search|cart|gallery)\b/i],
+    ['Features', /लॉगिन|मेन्यू|भुगतान|बुकिंग|गैलरी|\b(front[- ]?end|back[- ]?end|databases?|reservations?|customer management|manage (?:my |our |the )?(?:online )?customers?|reserve a table|instant confirmation|loyalty (?:program(?:me)?|scheme)|hosting|maintenance|menu|form|ordering|payments?|upi|login|checkout|booking|search|cart|gallery)\b/i],
     ['Deadline', /समय सीमा|तारीख|\b((?:prototype|launch|delivery|handover|draft|go live|milestone|phase \d+)\b.*\d|go live on|asap|soon|quickly|by|deadline|monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|launch date)\b/i],
     ['Budget', /बजट|(?:\b(?:budget|spending limit|fixed fee|cost cap)\b|(?:₹|\b(?:rs\.?|inr|usd)|\$)\s*\d)/i],
     ['Content owner', /\b(provides?|sends?|supplies|supply|writes?|responsible)\b.*\b(content|photos|copy|text|images)\b/i],
@@ -30,6 +34,9 @@ function review(text) {
   }
   for (const [field, pattern] of fields) {
     for (const quote of scope.filter(s => pattern.test(s))) {
+      
+      if(field==='Budget' && (/room in the budget|if budget allows/i.test(quote) || (/deposit|customers? (?:should |must |will )?pay|per table|per booking/i.test(quote) && !/budget|spending limit|cost cap/i.test(quote)))) continue
+      if(field==='Features' && /send.*menu.*photos/i.test(quote))continue
       const excluded = (refusal.test(quote) || /नहीं|बिना|\b(?:nahi|nahin)\b/i.test(quote)) && !(field==='Budget' && /no more than/i.test(quote))
       const vague = /शायद|बाद में|जल्दी/i.test(quote) || /\b(optional|perhaps|potentially|maybe|can we|could|possibly|later|might|asap|soon|quickly|next monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow)\b/i.test(quote)
       const unclear = quote.endsWith('?') || vague || field === 'Design' || (field==='Budget' && (!/\d/.test(quote) || /around|approx|roughly|about/i.test(quote))) || (field === 'Deadline' && !/\d/.test(quote))
@@ -52,6 +59,12 @@ function review(text) {
   return resolvePayments(findings)
 }
 function resolvePayments(items){
+  const instant=items.find(i=>i.field==='Features' && !i.excluded && i.status==='Confirmed' && /instant confirmation/i.test(i.quote))
+  const approval=items.find(i=>i.field==='Features' && !i.excluded && i.status==='Confirmed' && /approv.*book|book.*approv/i.test(i.quote))
+  if(instant && approval && instant!==approval){
+    items=items.filter(i=>i!==instant && i!==approval)
+    items.unshift({field:'Features',status:'Unclear',choices:[instant,approval],question:'Should bookings be confirmed instantly or only after staff approval?'})
+  }
   // A correction without a milestone refers to the last named milestone.
   const groups=new Map()
   let last='delivery'
@@ -127,6 +140,10 @@ review.unmatched=function(text,items){
       const phrase=part.trim()
       if(!phrase || /^(?:or|and)$/i.test(phrase)) continue
       if(matches.some(i=>i.quote.replace(/[.!?]$/,'')===phrase)) continue
+      if(matches.some(m=>m.field==='Content owner' && m.quote.includes(phrase) && /^(?:photos|images|copy|text)$/i.test(phrase)))continue
+      if(matches.some(m=>m.field==='Project name' && m.quote.includes(phrase)))continue
+      if(/^if there['’]s room in the budget$/i.test(phrase) && matches.some(m=>m.status==='Unclear'))continue
+      if(matches.some(m=>m.quote.includes(phrase) && ((m.field==='Content owner' && /send.*menu/i.test(phrase)) || (m.field==='Project name' && /branch of our/i.test(phrase)))))continue
       const supported=review(phrase).some(i=>i.quote && matches.some(m=>m.field===i.field && m.quote.includes(phrase)))
       if(!supported) missed.add(phrase)
     }

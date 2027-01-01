@@ -92,3 +92,9 @@ assert.equal(coffee.find(i=>i.field==='Project name').value,'the New Starbucks')
 for(const phrase of ['backend','frontend','database','manage my online customers','book their reservations']){
   assert(coffee.some(i=>i.field==='Features' && i.status==='Confirmed' && i.quote.includes(phrase) && coffeeText.includes(i.quote)),phrase)
 }
+
+const cafeQA="We’re opening a second branch of our coffee shop, The Daily Grind, and need a website for both locations. Customers should be able to browse the menu, reserve a table, and get an instant confirmation. Our managers want to approve every booking before it’s confirmed.\n\nWe don’t need online payments at launch, but customers should pay a ₹200 deposit through UPI to secure a table from day one. We’ll send the menu and photos. Can you write the rest of the content?\n\nOur budget is ₹40,000. We’d like to go live by 15 March 2027. If there’s room in the budget, maybe add a loyalty programme later."
+const cafeRows=review(cafeQA)
+assert.deepEqual(review.unmatched(cafeQA,cafeRows),[])
+assert.deepEqual(cafeRows.filter(i=>i.field==='Budget').map(i=>i.value),['Our budget is ₹40,000'])
+assert.equal(cafeRows.filter(i=>i.choices).length,2)
