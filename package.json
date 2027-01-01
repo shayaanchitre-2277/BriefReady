@@ -2,6 +2,7 @@
   "scripts": {
     "start": "node server.js",
     "test": "node test.js && node ai-test.js",
+    "benchmark": "node benchmark.js",
     "test:demos": "playwright test demos.spec.js --workers=2 --reporter=line"
   },
   "dependencies": {

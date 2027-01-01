@@ -181,6 +181,82 @@ function updateProgress(){
   $('tasksTab').querySelector('span').textContent=completed+'/'+total
   $('progress').setAttribute('aria-valuetext',completed+' of '+total+' complete')
 }
+function renderQuality(openFirewall=false){
+  const outputsBox=$('outputs')
+  const anchor=$('estimate')
+  let readinessEl=$('readiness')
+  if(!readinessEl){
+    readinessEl=document.createElement('section')
+    readinessEl.id='readiness'
+    readinessEl.setAttribute('aria-label','Brief readiness score')
+    outputsBox.insertBefore(readinessEl,anchor)
+  }
+  let firewallEl=$('firewallTrace')
+  if(!firewallEl){
+    firewallEl=document.createElement('details')
+    firewallEl.id='firewallTrace'
+    outputsBox.insertBefore(firewallEl,anchor)
+  }
+  const score=review.readiness(items)
+  readinessEl.replaceChildren()
+  const head=element('div','',readinessEl)
+  head.className='readiness-head'
+  element('b','Brief readiness · '+score.percent+'%',head)
+  element('small',score.decided+'/'+score.total+' core fields decided',head)
+  const bar=document.createElement('progress')
+  bar.max=score.total
+  bar.value=score.decided
+  bar.setAttribute('aria-label','Core fields decided')
+  bar.setAttribute('aria-valuetext',score.percent+' percent ready: '+score.decided+' of '+score.total+' core fields decided')
+  readinessEl.append(bar)
+  const pills=element('div','',readinessEl)
+  pills.className='readiness-pills'
+  const symbols={confirmed:'✓',excluded:'⊘',unclear:'?',missing:'—'}
+  for(const {field,state} of score.details){
+    const pill=element('span',symbols[state]+' '+field,pills)
+    pill.className='pill '+state
+  }
+  const breakdown=element('small',score.counts.confirmed+' confirmed · '+score.counts.excluded+' excluded · '+score.counts.unclear+' unclear · '+score.counts.missing+' missing',readinessEl)
+  breakdown.className='readiness-counts'
+
+  const trace=review.firewallTrace(input.value,items,lastServerTrace)
+  const summaryParts=[
+    trace.mode==='gemini'?'Gemini + Firewall':'Local Firewall',
+    trace.verifiedQuotes+'/'+trace.quotesTotal+' quotes verified'
+  ]
+  if(trace.openConflicts) summaryParts.push(trace.openConflicts+' conflict'+(trace.openConflicts===1?'':'s'))
+  if(trace.injectionsBlocked) summaryParts.push(trace.injectionsBlocked+' injection'+(trace.injectionsBlocked===1?'':'s')+' blocked')
+  if(trace.server?.downgraded) summaryParts.push(trace.server.downgraded+' downgraded')
+  if(trace.unclearItems) summaryParts.push(trace.unclearItems+' unclear')
+  if(trace.uncaptured) summaryParts.push(trace.uncaptured+' uncaptured')
+
+  const wasOpen=firewallEl.open
+  firewallEl.replaceChildren()
+  element('summary','Assumption Firewall · '+summaryParts.join(' · '),firewallEl)
+  const list=element('ul','',firewallEl)
+  element('li',trace.unverifiedQuotes
+    ?'⚠ '+trace.verifiedQuotes+' of '+trace.quotesTotal+' source quotes matched verbatim ('+trace.unverifiedQuotes+' unmatched — verify before sharing)'
+    :'✓ '+trace.verifiedQuotes+'/'+trace.quotesTotal+' source quotes verified verbatim in the original message',list)
+  if(trace.server){
+    const s=trace.server
+    element('li','✓ Gemini returned '+s.rawCount+' candidate item'+(s.rawCount===1?'':'s')+' · all checked before display',list)
+    if(s.downgraded) element('li','⚠ '+s.downgraded+' AI claim'+(s.downgraded===1?'':'s')+' downgraded to Unclear (vague, tentative, negated, duplicate, or undated)',list)
+    if(s.restored) element('li','✓ '+s.restored+' standalone command'+(s.restored===1?'':'s')+' restored to Confirmed',list)
+    if(s.recoveredLocal) element('li','✓ '+s.recoveredLocal+' explicit deliverable, budget, or milestone date recovered by local rules',list)
+  }
+  element('li',trace.injectionsBlocked
+    ?'✕ '+trace.injectionsBlocked+' prompt-injection instruction'+(trace.injectionsBlocked===1?'':'s')+' blocked and excluded from the brief'
+    :'✓ 0 prompt-injection instructions detected',list)
+  element('li',trace.openConflicts
+    ?'⚠ '+trace.openConflicts+' conflicting instruction group'+(trace.openConflicts===1?'':'s')+' held for human approval'
+    :trace.resolvedConflicts
+      ?'✓ '+trace.resolvedConflicts+' conflict'+(trace.resolvedConflicts===1?'':'s')+' resolved by reviewer'
+      :'✓ 0 conflicting instruction groups detected',list)
+  if(trace.unclearItems) element('li','⚠ '+trace.unclearItems+' vague or tentative item'+(trace.unclearItems===1?'':'s')+' kept as Unclear until confirmed',list)
+  if(trace.excludedItems) element('li','⊘ '+trace.excludedItems+' exclusion'+(trace.excludedItems===1?'':'s')+' kept out of the delivery checklist',list)
+  if(trace.uncaptured) element('li','⚠ '+trace.uncaptured+' source passage'+(trace.uncaptured===1?'':'s')+' not captured — review above before sharing',list)
+  firewallEl.open=openFirewall || wasOpen || trace.injectionsBlocked>0 || !!trace.server?.downgraded
+}
 function outputs(){
   const questions=$('questions'), draft=$('decisions')
 
@@ -236,6 +312,7 @@ function outputs(){
   const blockers=[...new Set(items.filter(i=>pending(i) && (i.choices || ['Deliverable','Features','Budget','Deadline'].includes(i.field))).map(i=>i.field))]
   $('estimate').hidden=!items.some(pending)
   $('estimate').textContent=blockers.length?'Before estimating, clarify: '+blockers.join(', '):'Verify the remaining details before sharing an estimate.'
+  renderQuality()
   const open=questions.children.length
   for(const [status,title] of [['Confirmed','In scope'],['Excluded','Out of scope'],['Pending','To be confirmed']]){
     const group=items.filter(i=>pending(i)?status==='Pending':i.status===status)
@@ -279,9 +356,11 @@ function outputs(){
 }
 let reviewedSource=''
 let priorWork=[]
-function start(data){
+let lastServerTrace=null
+function start(data,serverTrace=null){
   const completed=[...priorWork,...items].filter(i=>i.done && i.status==='Confirmed')
   priorWork=[]
+  lastServerTrace=serverTrace
   preserveReview()
   activate($('reviewTab'))
   render(data.map(i=>{
@@ -289,6 +368,7 @@ function start(data){
     const done=completed.some(old=>old.field===i.field && old.value===value)
     return {...i,value,done,original:value,status:i.excluded?'Excluded':i.status}
   }))
+  if(serverTrace && $('firewallTrace')) $('firewallTrace').open=true
   saveProject()
   $('reviewTab').focus({preventScroll:true})
 }
@@ -324,6 +404,9 @@ input.oninput=()=>{
   if(restoring) priorWork=[]
   else if(items.length) priorWork=items
   items=[]
+  lastServerTrace=null
+  $('readiness')?.remove()
+  $('firewallTrace')?.remove()
   $('export').hidden=true
   $('pdfStatus').textContent=''
   $('outputs').hidden=true
@@ -354,10 +437,12 @@ $('ai').onclick=async()=>{
     if(response.status===503) throw Error('AI key missing on server. Use Review request for local analysis.')
     if(!response.ok) throw Error()
     const data=await response.json()
+    let serverTrace=null
+    try{const header=response.headers.get('X-Firewall-Trace');if(header)serverTrace=JSON.parse(header)}catch{}
     if(requestVersion!==version) return
     if(text===input.value){
       recordReview('Gemini')
-      start(data)
+      start(data,serverTrace)
       $('notice').textContent='Gemini draft · Check each quote before sharing.'
     }else $('notice').textContent='Request changed. Run again.'
   }catch(error){
@@ -444,7 +529,7 @@ function saveProject(){
   if(!activeId && !input.value.trim() && !$('title').value.trim()) return
   activeId ||= crypto.randomUUID()
   const tab=tabs.find(t=>t.getAttribute('aria-selected')==='true').id
-  const project={id:activeId,title:$('title').value,text:input.value,items,tab,updated:Date.now()}
+  const project={id:activeId,title:$('title').value,text:input.value,items,tab,firewall:lastServerTrace,updated:Date.now()}
   try{
     projectStore.setItem(prefix+activeId,JSON.stringify(project))
     window.dispatchEvent(new CustomEvent("brief-saved",{detail:activeId}))
@@ -460,6 +545,7 @@ function loadProject(project,tab){
   $('title').value=project?.title || ''
   input.value=project?.text || ''
   input.dispatchEvent(new Event('input'))
+  lastServerTrace=project?.firewall || null
   if(project?.items.length){
     render(project.items)
     activate(tabs.find(t=>t.id===(tab || project.tab)) || tabs[0])
@@ -728,6 +814,8 @@ $('compare').onclick=()=>{
     $('length').textContent=input.value.length+' / 8,000'
     activate($('reviewTab'))
     const before=items
+    const beforeTrace=lastServerTrace
+    lastServerTrace=null
     render(next)
     saveProject()
     if($('saved').classList.contains('warning')){
@@ -735,6 +823,7 @@ $('compare').onclick=()=>{
       $('title').value=title
       input.value=source
       $('length').textContent=source.length+' / 8,000'
+      lastServerTrace=beforeTrace
       render(before)
       $('changeStatus').textContent='Storage full. Revision could not be saved.'
       return

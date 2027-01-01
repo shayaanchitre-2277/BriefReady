@@ -5,15 +5,6 @@ function recordReview(source){
     localStorage.setItem(key,String(Number(localStorage.getItem(key)||0)+1))
   }catch{}
 }
-const hindiPrompts={
- Deliverable:'क्या बनाना है और कितनी संख्या में?',
- Features:'लॉन्च के समय कौन सी सुविधाएँ चाहिए?',
- Deadline:'डिलीवरी की सही तारीख क्या है?',
- Budget:'बजट कितना है और किस मुद्रा में है?',
- 'Content owner':'फोटो और सामग्री कौन देगा और कब?',
- Design:'डिज़ाइन के लिए कौन से उदाहरण पसंद हैं?',
- 'Acceptance criteria':'काम को मंज़ूरी देने से पहले क्या जाँचना है?'
-}
 function dashboard(){
  const box=$('numbers')
  box.replaceChildren()

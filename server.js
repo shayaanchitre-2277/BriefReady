@@ -2,21 +2,28 @@ const http = require('node:http')
 const fs = require('node:fs')
 const review = require('./review')
 const fields=review('').map(i=>i.field)
-function validate(text,data){
+function validateWithTrace(text,data){
   if(!Array.isArray(data?.items) || data.items.length>60) throw Error('Invalid findings')
+  const trace={mode:'gemini',rawCount:data.items.length,verifiedQuotes:0,injectionsBlocked:0,downgraded:0,restored:0,recoveredLocal:0,conflictsGrouped:0}
   const items=[]
   for(const {field,quote,status} of data.items){
     if(!fields.includes(field) || typeof quote!=='string' || !quote.trim() ||
        !text.includes(quote) || !['Confirmed','Excluded','Unclear'].includes(status)){
       throw Error('Unsupported evidence')
     }
-    if(/ignore (all |previous |prior )*instructions/i.test(quote)) continue
-    if(review.injection.test(quote)) continue
+    trace.verifiedQuotes++
+    if(/ignore (all |previous |prior )*instructions/i.test(quote) || review.injection.test(quote)){
+      trace.injectionsBlocked++
+      continue
+    }
     const start=text.indexOf(quote)
-    const before=text.slice(0,start).split(/[.!?;\n]/).at(-1)
-    const after=/[.!?;\n]$/.test(quote) ? '' : text.slice(start+quote.length).split(/[.!?;\n]/)[0]
+    const before=text.slice(0,start).split(/[.!?;\n]|,?\s+\bbut\b\s+/i).at(-1)
+    const after=/[.!?;\n]$/.test(quote) ? '' : text.slice(start+quote.length).split(/[.!?;\n]|,?\s+\bbut\b\s+/i)[0]
     const context=before+quote+after
-    if(/ignore (all |previous |prior )*instructions/i.test(context)) continue
+    if(/ignore (all |previous |prior )*instructions/i.test(context)){
+      trace.injectionsBlocked++
+      continue
+    }
     const negative=review.refusal
     const tentative=/\b(asap|maybe|perhaps|might|later|soon|could|possibly|optional|tbd|modern|simple|quickly)\b/i
     let state=status
@@ -24,12 +31,19 @@ function validate(text,data){
     const command=context.trim().replace(/[.!]$/, '')
     if(field==='Features' && status==='Unclear' &&
        /^(include|add|enable|implement) (a |an |the )?(menu|search|login|booking|gallery|cart|contact form|enquiry form|checkout|online payments|upi)$/i.test(command) &&
-       command===quote.replace(/[.!]$/,'').trim()) state='Confirmed'
+       command===quote.replace(/[.!]$/,'').trim()){
+      state='Confirmed'
+      trace.restored++
+    }
     if(tentative.test(context) || /\?\s*$/.test(quote) || after.trimStart().startsWith('?') ||
        (status==='Confirmed' && negative.test(context)) ||
        (status==='Excluded' && !negative.test(quote)) ||
+       (field==='Budget' && /\b(around|approx|roughly|about)\b/i.test(quote)) ||
        (field==='Deadline' && !/\d/.test(quote)) ||
-       text.indexOf(quote)!==text.lastIndexOf(quote)) state='Unclear'
+       text.indexOf(quote)!==text.lastIndexOf(quote)){
+      if(state!=='Unclear') trace.downgraded++
+      state='Unclear'
+    }
     if(!items.some(i=>i.field===field && i.quote===quote)){
       items.push({field,quote,value:quote,status:state,excluded:state==='Excluded'})
     }
@@ -39,6 +53,7 @@ function validate(text,data){
     if(!/^(build|create|design|make) (a|an|the) (website|app|logo|poster|dashboard|brochure|video|landing page)$/i.test(sentence)) continue
     if(!items.some(i=>i.field==='Deliverable' && (sentence.includes(i.quote) || i.quote.includes(sentence)))){
       items.push({field:'Deliverable',quote:sentence,value:sentence,status:'Confirmed',source:'Local rule'})
+      trace.recoveredLocal++
     }
   }
   // Recover omitted amounts and explicit milestone dates using exact source clauses.
@@ -46,7 +61,10 @@ function validate(text,data){
     if(!['Budget','Deadline'].includes(fact.field)) continue
     for(const part of fact.choices || [fact]){
       if(!part.quote || !/\d/.test(part.quote)) continue
-      if(!items.some(i=>i.field===part.field && i.quote.includes(part.quote))) items.push(part)
+      if(!items.some(i=>i.field===part.field && i.quote.includes(part.quote))){
+        items.push(part)
+        trace.recoveredLocal++
+      }
     }
   }
   const findings=review.resolvePayments([...items,...review('').filter(f=>!items.some(i=>i.field===f.field))])
@@ -66,7 +84,11 @@ function validate(text,data){
     for(const choice of choices) findings.splice(findings.indexOf(choice),1)
     findings.unshift({field,status:'Unclear',question,choices})
   }
-  return findings
+  trace.conflictsGrouped=findings.filter(i=>i.choices).length
+  return {items:findings,trace}
+}
+function validate(text,data){
+  return validateWithTrace(text,data).items
 }
 const schema={
   type:'OBJECT',required:['items'],properties:{
@@ -92,7 +114,7 @@ function validateRisks(text,data){
    return {risk:r.risk,quote:r.quote,impact:r.impact,ask:r.ask}
  })
 }
-async function analyze(text,decisions){
+async function analyzeWithTrace(text,decisions){
   const scope=decisions && scopeAudit(text,decisions)
   const schedule=process.env.GEMINI_ROTATE_AT
   const nextKey=process.env.GEMINI_NEXT_KEY
@@ -110,7 +132,12 @@ async function analyze(text,decisions){
   const body=await result.json()
   const candidate=body.candidates?.[0]
   if(candidate?.finishReason!=='STOP') throw Error('Incomplete answer')
-  return (scope?validateRisks:validate)(text,JSON.parse(candidate.content.parts.filter(p=>!p.thought).map(p=>p.text).join('')))
+  const parsed=JSON.parse(candidate.content.parts.filter(p=>!p.thought).map(p=>p.text).join(''))
+  if(scope) return {items:validateRisks(text,parsed),trace:null}
+  return validateWithTrace(text,parsed)
+}
+async function analyze(text,decisions){
+  return (await analyzeWithTrace(text,decisions)).items
 }
 const rooms=require('./rooms')
 const files={'/landing.js':'landing.js','/team.js':'team.js','/extras.js':'extras.js','/cloud.js':'cloud.js','/':'index.html','/style.css':'style.css','/app.js':'app.js','/review.js':'review.js'}
@@ -180,11 +207,14 @@ const server=http.createServer(async(req,res)=>{
     if(userDelay<0)return res.writeHead(401).end()
     const retry=userDelay||retryDelay(Date.now())
     if(retry) return res.writeHead(429,{'Retry-After':String(retry)}).end()
-    res.end(JSON.stringify(await analyze(text,decisions)))
+    const {items,trace}=await analyzeWithTrace(text,decisions)
+    const headers={'Content-Type':'application/json','Cache-Control':'no-store'}
+    if(trace) headers['X-Firewall-Trace']=JSON.stringify(trace)
+    res.writeHead(200,headers).end(JSON.stringify(items))
   }catch(error){res.writeHead(error.status===429?429:502).end()}
 })
 if(require.main===module) {
   if(!publicDemo && fs.existsSync(__dirname+"/.env")) process.loadEnvFile(__dirname+"/.env")
   server.listen(Number(process.env.PORT || 4188),(publicDemo || process.env.RENDER==='true')?'0.0.0.0':'127.0.0.1')
 }
-module.exports={validate,server,analyze,retryDelay}
+module.exports={validate,validateWithTrace,scopeAudit,validateRisks,server,analyze,analyzeWithTrace,retryDelay}

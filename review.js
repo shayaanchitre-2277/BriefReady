@@ -56,6 +56,14 @@ function review(text) {
         question:'Should we include '+feature+' at launch or leave it out?'})
     }
   }
+  for(const asset of ['photos','images','copy','text','content']){
+    const pattern=new RegExp('\\b'+asset+'\\b','i')
+    const choices=findings.filter(i=>i.field==='Content owner' && i.quote && pattern.test(i.quote) && i.status!=='Unclear')
+    if(choices.length<2) continue
+    if(new Set(choices.map(i=>i.quote.toLowerCase().match(/\b(?:we|our|us|you|your|client|designer|developer)\b/)?.[0] || i.quote)).size===1) continue
+    for(const choice of choices) findings.splice(findings.indexOf(choice),1)
+    findings.unshift({field:'Content owner',status:'Unclear',title:'Content owner ('+asset+')',question:'Who should supply the '+asset+'?',choices})
+  }
   return resolvePayments(findings)
 }
 function resolvePayments(items){
@@ -161,4 +169,67 @@ review.unmatched=function(text,items){
 
 review.removal=function(text){
   return /^(?:please\s+)?(?:remove|drop|omit|skip|exclude|delete|no longer need|no|we (?:don['’]t|do not|no longer) need)\b/i.test(text.trim())
+}
+
+review.coreFields=['Deliverable','Features','Deadline','Budget','Content owner','Design','Acceptance criteria']
+
+// Round 1 readiness metric adapted for the 4-state model (Confirmed / Excluded / Unclear / Missing).
+review.readiness=function(items){
+  const fields=review.coreFields
+  const details=fields.map(field=>{
+    const group=items.filter(i=>i.field===field)
+    const hasUnclear=group.some(i=>i.status==='Unclear')
+    const hasConfirmed=group.some(i=>i.status==='Confirmed')
+    const hasExcluded=group.some(i=>i.status==='Excluded')
+    const state=!group.length
+      ? 'missing'
+      : (hasUnclear || group.some(i=>i.status==='Missing'))
+        ? (hasUnclear ? 'unclear' : 'missing')
+        : hasConfirmed
+          ? 'confirmed'
+          : hasExcluded
+            ? 'excluded'
+            : 'missing'
+    return {field,state}
+  })
+  const decided=details.filter(d=>d.state==='confirmed' || d.state==='excluded').length
+  const confirmed=details.filter(d=>d.state==='confirmed').length
+  const percent=Math.round((decided/fields.length)*100)
+  const counts={
+    confirmed:items.filter(i=>i.status==='Confirmed').length,
+    excluded:items.filter(i=>i.status==='Excluded').length,
+    unclear:items.filter(i=>i.status==='Unclear').length,
+    missing:items.filter(i=>i.status==='Missing').length
+  }
+  return {decided,confirmed,total:fields.length,percent,details,counts}
+}
+
+// Compute real, auditable Assumption Firewall checks from the current source and findings.
+review.firewallTrace=function(text,items,serverTrace){
+  const source=typeof text==='string'?text:''
+  const quoted=items.flatMap(i=>i.choices || [i]).filter(i=>i.quote)
+  const verifiedQuotes=quoted.filter(i=>source.includes(i.quote)).length
+  const unverifiedQuotes=quoted.length-verifiedQuotes
+  const injectionsInText=source
+    .split(/[.!?\n;]+/)
+    .map(s=>s.trim())
+    .filter(s=>s && injection.test(s)).length
+  const openConflicts=items.filter(i=>i.choices && ['Missing','Unclear'].includes(i.status)).length
+  const resolvedConflicts=items.filter(i=>i.choices && !['Missing','Unclear'].includes(i.status)).length
+  const unclearItems=items.filter(i=>i.status==='Unclear' && !i.choices).length
+  const excludedItems=items.filter(i=>i.status==='Excluded').length
+  const uncaptured=review.unmatched(source,items).length
+  return {
+    mode:serverTrace?.mode || 'local',
+    quotesTotal:quoted.length,
+    verifiedQuotes,
+    unverifiedQuotes,
+    injectionsBlocked:Math.max(injectionsInText,serverTrace?.injectionsBlocked || 0),
+    openConflicts,
+    resolvedConflicts,
+    unclearItems,
+    excludedItems,
+    uncaptured,
+    server:serverTrace || null
+  }
 }

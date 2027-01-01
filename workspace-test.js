@@ -21,6 +21,7 @@ try{
  })
  const el=id=>page.locator('#'+id)
  await page.goto('http://127.0.0.1:4242')
+ await el('guest').click()
  await el('request').fill('Legacy website')
  await el('history').click()
  await el('sharedDevice').check()

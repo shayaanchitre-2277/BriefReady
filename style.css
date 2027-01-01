@@ -169,15 +169,9 @@ input[type=checkbox]{width:20px;height:20px;vertical-align:middle}
  #extras{grid-column:1/-1;grid-row:2;border-top:1px solid var(--line);padding-top:4px}
 }
 
-.insightsHead,.timerActions{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.insightsHead{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .insightsHead button{font:24px/1 system-ui;width:44px;height:44px;padding:0}
 #stats label{display:block;font-weight:600}
-#baseline{display:block;width:100%;min-width:0;padding:12px;margin:7px 0 16px;font:16px system-ui;border:1px solid #aaa7bf;border-radius:10px}
-.timerActions{flex-wrap:wrap}
-.timerActions button{flex:1 1 130px;min-height:46px}
-.timerActions button:enabled{background:var(--accent);color:white}
-.timerActions button:disabled{opacity:.65;cursor:default}
-#elapsed:empty{display:none}
 
 #numbers button{margin:10px 5px 0 0}
 #scopeAI{background:var(--accent);color:white}
@@ -190,3 +184,22 @@ input[type=checkbox]{width:20px;height:20px;vertical-align:middle}
 #results summary{color:var(--accent);font-weight:700;padding:10px 0}
 #results details textarea{margin:4px 0 10px;min-height:110px;line-height:1.45}
 #results details button{width:100%;white-space:normal}
+
+#readiness{margin:16px 0 10px;padding:14px 16px;background:#f7f6ff;border:1px solid #e1ddf4;border-radius:14px;box-shadow:none}
+.readiness-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.readiness-head b{color:var(--ink);font-size:15px}
+.readiness-head small{font-weight:600;color:var(--accent)}
+#readiness progress{display:block;height:10px;margin:0 0 10px}
+.readiness-pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.pill{display:inline-flex;align-items:center;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;border:1px solid transparent}
+.pill.confirmed{background:#ddf8ed;color:#13624a;border-color:#b6e8d4}
+.pill.excluded{background:#fae2df;color:#822e23;border-color:#ecc2bc}
+.pill.unclear{background:#fff0c7;color:#774700;border-color:#e9d18e}
+.pill.missing{background:#efedf8;color:#555371;border-color:#dddaf0}
+.readiness-counts{display:block;font-size:12px;color:var(--muted)}
+
+#firewallTrace{margin:0 0 12px;padding:10px 14px;background:#ffffff;border:1px solid #dcd9ed;border-radius:12px}
+#firewallTrace summary{font-weight:700;font-size:13px;color:var(--ink);padding:2px 0;list-style-position:inside}
+#firewallTrace[open]{border-color:#b9b1ea;background:#fbfaff}
+#firewallTrace ul{margin:10px 0 4px;padding-left:18px;font-size:13px;color:#3d3b56;line-height:1.55}
+#firewallTrace li{margin:3px 0}

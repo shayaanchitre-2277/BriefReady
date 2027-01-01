@@ -4,7 +4,7 @@
 
 [Open the live Render app](https://briefready-innovators.onrender.com/) · [Local review fallback](https://shayaanchitre-2277.github.io/BriefReady/)
 
-Choose **Try example**. Compare the payment quotes, choose UPI for this demonstration, then check that three tasks and four questions remain. Use **Download PDF** to inspect the client handoff.
+Choose **Try example**. Compare the payment quotes, choose UPI for this demonstration, then check that three tasks and five questions remain. Use **Download PDF** to inspect the client handoff.
 
 Render may take a minute to wake up. For Gemini, use a fresh synthetic request and open **Optional AI review**. Free-tier quota can run out. Browser history is separate on each host.
 
@@ -46,5 +46,5 @@ Run npm ci, then npx playwright install chromium and npm run test:demos. Each te
 
 [API reference and proposed business model](API.md)
 
-Live room shares only the source message on Render. Use synthetic requests. Insights counts saved reviews and revisions on this browser. Hindi mode covers core controls and question prompts. It does not translate the entire application.
+Live room shares only the source message on Render. Use synthetic requests. Insights provides an opt-in Gemini scope risk audit for the current brief. Run `npm run benchmark` for the offline Assumption Firewall benchmark (add `-- --live --limit=5` with `.env` configured to compare live Gemini).
 [Watch the recorded bakery walkthrough (WebM)](BriefReady-Walkthrough.webm)
