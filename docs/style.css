@@ -130,3 +130,11 @@ input[type=checkbox]{width:20px;height:20px;vertical-align:middle}
  [role=tablist]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(forced-colors:active){[role=tab][aria-selected=true]{border-bottom:3px solid Highlight}}
+#credentials:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:20px 0}
+#credentials label{display:grid;gap:6px;font-size:15px;font-weight:600}
+#credentials input:not([type=checkbox]){width:100%;min-width:0;border:1px solid #b9b6ce;border-radius:10px;padding:12px;background:#fafaff;font:400 16px system-ui;color:inherit}
+#credentials .device{display:flex;align-items:center;gap:9px;cursor:pointer}
+#sharedDevice{margin:0;width:19px;height:19px;accent-color:var(--accent)}
+#deviceHelp{margin:-6px 0 6px 28px;color:var(--muted);line-height:1.45}
+#credentials button{width:100%;min-height:46px}
+#credentials button[type=submit]{background:var(--accent);color:white}
