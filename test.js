@@ -79,6 +79,8 @@ assert.deepEqual(review(gapText).filter(i=>i.field==='Deliverable').map(i=>i.val
 const decisionQA={field:'Features',quote:'Maybe a menu?',resolution:'Launch with the lunch menu',status:'Confirmed',value:'Lunch menu'}
 assert(!JSON.stringify(clientDocument('QA',[decisionQA]).content).includes('Maybe a menu?'))
 assert(JSON.stringify(clientDocument('QA',[decisionQA],true).content).includes('Maybe a menu?'))
+const conflictQA={field:'Features',choices:[{quote:'No online payments.'},{quote:'Need UPI.'}],resolution:'Need UPI.',status:'Confirmed',value:'Need UPI.'}
+assert(JSON.stringify(clientDocument('QA',[conflictQA],true).content).includes('No online payments. / Need UPI.'))
 const mergeScope=require('./team')
 assert.equal(mergeScope('one\ntwo','A\ntwo','one\nB'),'A\nB')
 assert.equal(mergeScope('one','A','B'),null)

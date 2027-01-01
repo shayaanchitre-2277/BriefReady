@@ -64,7 +64,7 @@ $('metrics').onclick=dashboard
   if(working)return
   working=true
   try{
-   const resp=await fetch('/room',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,id,text:op==='create'?input.value:op==='publish'?editor.value:undefined,comment:op==='comment'?$('remark').value:undefined,version:current?.version})})
+   const resp=await fetch('/room',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:op==='reload'?'read':op,id,text:op==='create'?input.value:op==='publish'?editor.value:undefined,comment:op==='comment'?$('remark').value:undefined,version:current?.version})})
    if(!resp.ok)throw Error(resp.status===409?'Another edit arrived. Copy your draft, then load latest.':'Room unavailable. Check the request or create a fresh room.')
    const result=await resp.json()
    if(op==='create'){id=result.id;return}

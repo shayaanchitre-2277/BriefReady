@@ -150,7 +150,7 @@ input[type=checkbox]{width:20px;height:20px;vertical-align:middle}
 #landing h1{margin:44px 0 16px;font-size:clamp(34px,5vw,57px)}
 #landing p{color:var(--muted);max-width:52ch}
 #landing article{margin:28px 0 10px;background:#f6f5ff;padding:18px;border-radius:16px}
-#landing button{margin:4px 0}
+#landing button{margin:4px 8px 4px 0}
 #joinFree,#landing form button{background:var(--accent);color:white}
 #access{max-width:410px;margin:20px auto}
 #access h2{margin-top:24px}

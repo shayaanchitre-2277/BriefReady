@@ -25,8 +25,8 @@ function clientDocument(title,items,includeEvidence=false){
   section('Project scope',scope.map(i=>line(i.field,i.value)),'Scope is awaiting confirmation.')
   if(excluded.length) section('Out of scope',excluded.map(i=>line(i.field,i.value,muted)))
   if(includeEvidence){
-    const answers=[...scope,...excluded].filter(i=>i.resolution && i.quote)
-    if(answers.length) section('Recorded decisions',answers.map(i=>line(i.field+' / '+i.status,'Original: '+i.quote+'\nClient reply: '+i.resolution)))
+    const answers=[...scope,...excluded].map(i=>({item:i,source:i.quote || i.choices?.map(c=>c.quote).filter(Boolean).join(' / ')})).filter(a=>a.item.resolution && a.source)
+    if(answers.length) section('Recorded decisions',answers.map(({item:i,source})=>line(i.field+' / '+i.status,'Original: '+source+'\nClient reply: '+i.resolution)))
   }
   section('Delivery checklist',tasks.map(i=>line(i.done?'[x]  Complete':'[  ]  Open',i.value,i.done?teal:muted)),
     'No deliverables have been confirmed yet.')

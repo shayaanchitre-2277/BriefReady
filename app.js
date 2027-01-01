@@ -320,7 +320,8 @@ function outputs() {
     element('h3', title, draft)
     for (const item of group) {
       const label = element('label', item.field, draft)
-      if (item.resolution && item.quote) element('small', 'Original: ' + item.quote + ' · Client reply: ' + item.resolution, label)
+      const sourceQuote = item.quote || item.choices?.map(c => c.quote).filter(Boolean).join(' / ')
+      if (item.resolution && sourceQuote) element('small', 'Original: ' + sourceQuote + ' · Client reply: ' + item.resolution, label)
       if (pending(item)) {
         action(label, 'Answer question →', () => {
           activate($('questionsTab'))
@@ -388,7 +389,8 @@ function preserveReview() {
   if (restoring || !items.length) return
   activeId = null
   const title = $('title')
-  title.value = (title.value.trim() || 'Untitled project').slice(0, 69) + ' · Revision'
+  const base = (title.value.trim() || 'Untitled project').replace(/(?:\s*· Revision)+\s*$/i, '').trim() || 'Untitled project'
+  title.value = base.slice(0, 69) + ' · Revision'
   $('notice').textContent = 'Previous review saved in Projects. Editing a new revision.'
 }
 input.oninput = () => {
@@ -646,7 +648,7 @@ $('export').onclick = async () => {
   try {
     if (!window.pdfMake) await loadScript('pdfmake.min.js')
     if (!window.pdfMake.vfs) await loadScript('vfs_fonts.js')
-    const includeEvidence = snapshot.some(i => i.resolution && i.quote) && confirm('Include original client quotes alongside recorded answers in this PDF? Cancel exports the decisions only.')
+    const includeEvidence = snapshot.some(i => i.resolution && (i.quote || i.choices?.some(c => c.quote))) && confirm('Include original client quotes alongside recorded answers in this PDF? Cancel exports the decisions only.')
     const documentSpec = clientDocument(title, snapshot, includeEvidence)
     if (/[\u0900-\u097f₹]/.test(JSON.stringify(documentSpec))) {
       const fontName = 'NotoDev-Regular.ttf'
