@@ -97,7 +97,7 @@ async function analyze(text){
   return validate(text,JSON.parse(candidate.content.parts.filter(p=>!p.thought).map(p=>p.text).join('')))
 }
 const rooms=require('./rooms')
-const files={'/team.js':'team.js','/extras.js':'extras.js','/cloud.js':'cloud.js','/':'index.html','/style.css':'style.css','/app.js':'app.js','/review.js':'review.js'}
+const files={'/landing.js':'landing.js','/team.js':'team.js','/extras.js':'extras.js','/cloud.js':'cloud.js','/':'index.html','/style.css':'style.css','/app.js':'app.js','/review.js':'review.js'}
 files['/notices.txt']='notices.txt'
 files['/NotoDev-Regular.ttf']='NotoDev-Regular.ttf'
 for(const name of ['pdfmake.min.js','vfs_fonts.js']){

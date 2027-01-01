@@ -4,7 +4,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BriefReady · Brief studio</title>
 <link rel="stylesheet" href="style.css?v=signin2">
-<a class="skip" href="#request">Skip to client request</a><header><div class="bar"><strong><em aria-hidden="true">✓</em> BriefReady</strong><div class="tools"><button id="history">Projects</button><button id="new">+ New brief</button><button id="help">How it works</button></div></div></header>
+<a class="skip" href="#request">Skip to client request</a><dialog id="landing" aria-labelledby="headline">
+<div class="bar"><strong><em aria-hidden="true">✓</em> BriefReady</strong><button id="enterLogin" hidden>Sign in</button></div>
+<div id="pitch"><h1 id="headline">Know what to build<br>before you quote<span>.</span></h1>
+<p>Paste a client message. Spot conflicting requests, ask what’s missing and turn agreed work into a checklist.</p>
+<button id="joinFree" hidden>Create account</button> <button id="guest">Try without an account →</button>
+<article><b>Bakery website</b><p>“No online payments for launch.”<br>“Actually we need UPI on day one.”</p><small>Which instruction should we follow at launch?</small></article>
+<button id="demoHome">Try example ↗</button></div>
+<div id="access" hidden><button id="backHome">← Back</button><h2 id="accessTitle">Sign in</h2><p>Use your BriefReady account to sync projects across devices.</p></div>
+</dialog>
+<header><div class="bar"><strong><em aria-hidden="true">✓</em> BriefReady</strong><div class="tools"><button id="history">Projects</button><button id="new">+ New brief</button><button id="help">How it works</button></div></div></header>
 <dialog id="guide" aria-labelledby="guideHeading"><h2 id="guideHeading">How it works</h2><p>Paste one request and review it locally. Select a quote to find the original wording. Choose between conflicting instructions only after checking with your client.</p><p>Edit a decision and set its status to Confirmed to remove the question. Projects autosave in this browser. Use Projects to reopen or delete them. Copy your brief to keep a separate backup.</p><form method="dialog"><button>Got it</button></form></dialog>
 <dialog id="library" aria-labelledby="libraryTitle">
 <div class="bar"><h2 id="libraryTitle">Project history</h2><form method="dialog"><button>Close</button></form></div>
@@ -87,4 +96,4 @@
 <div class="paper" aria-hidden="true"><div class="sheet"><b></b><hr><hr><hr><hr></div><i>✓</i></div>
 <h3>Your brief starts here</h3>Review a request to see confirmed scope,<br>missing details and questions for your client.</div></div></section></main>
 <footer><a href="notices.txt">Third-party licences and credits</a></footer>
-<script src="review.js"></script><script src="export.js"></script><script src="app.js"></script><script src="extras.js?v=team9"></script><script src="team.js"></script><script src="cloud.js"></script></html>
+<script src="review.js"></script><script src="export.js"></script><script src="app.js"></script><script src="extras.js?v=team9"></script><script src="team.js"></script><script src="cloud.js"></script><script src="landing.js"></script></html>
