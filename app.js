@@ -404,6 +404,7 @@ function saveProject(){
   const project={id:activeId,title:$('title').value,text:input.value,items,tab,updated:Date.now()}
   try{
     localStorage.setItem(prefix+activeId,JSON.stringify(project))
+    window.dispatchEvent(new CustomEvent("brief-saved",{detail:activeId}))
     $('saved').classList.remove('warning')
     $('saved').textContent='Saved locally'
     rememberTab(tab)

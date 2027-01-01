@@ -11,14 +11,14 @@
 <p>Saved in this browser on this device. Clearing site data removes your projects.</p>
 <section id="cloud" hidden aria-label="Private cloud backups">
 <h3>Cloud backups</h3>
-<p>Local projects are visible to this browser profile. Only the selected project is uploaded. Restoring creates a separate local copy.</p>
+<p>Local projects are visible to this browser profile. While signed in, new projects and edits sync after a pause. Import existing projects only on your own device. Local copies remain after sign-out.</p>
 <form id="credentials">
 <label>Email <input id="email" type="email" autocomplete="username" required></label>
 <label>Password <input id="password" type="password" autocomplete="current-password" minlength="8" required></label>
 <button>Sign in</button> <button id="signup">Create account</button>
 </form>
-<div id="account" hidden><p id="who"></p><button id="upload">Back up current project</button>
-<button id="refresh">Refresh backups</button> <button id="logout">Sign out</button><div id="backups"></div></div>
+<div id="account" hidden><p id="who"></p><button id="upload">Sync existing local projects</button>
+<button id="refresh">Refresh / Retry sync</button> <button id="logout">Sign out</button><div id="backups"></div></div>
 <p id="cloudNotice" role="status"></p></section>
 <div id="recent"></div>
 </dialog>
@@ -42,7 +42,7 @@
 <details><summary>Optional AI review</summary><p>Gemini receives the message only after you approve. Google may use free-tier submissions to improve products. Use synthetic or public examples only.</p><button id="ai">Review with Gemini</button></details>
 <small id="notice" role="status"></small>
 </section>
-<section id="draft"><div class="bar"><h2>Project brief</h2><small id="count" role="status"></small></div>
+<small id="syncState" hidden role="status"></small><section id="draft"><div class="bar"><h2>Project brief</h2><small id="count" role="status"></small></div>
 <div id="outputs">
 <p id="estimate"></p><details id="revisionSummary" hidden></details>
 <button id="changes">Compare follow-up ↗</button><button hidden id="export">Download PDF ↓</button><small role="status" id="pdfStatus"></small><nav role="tablist" aria-label="Project workspace">
