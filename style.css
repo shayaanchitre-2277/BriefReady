@@ -42,7 +42,13 @@ select{float:right;padding:6px;min-height:34px}
 article input{margin-top:10px}
 article:has(p){padding:16px;background:#fffaf0;border:1px solid #eed9ab;border-radius:14px;margin-bottom:14px}
 article p{clear:both;padding-top:10px}
-article p~button{background:white;padding:12px;width:100%;border:1px solid #e0c993;margin:5px 0;color:#684011}
+.decision-option{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;background:white;border:1px solid #e0c993;border-radius:12px;padding:10px 12px;margin:10px 0}
+.decision-option .quote{flex:1 1 220px;min-width:0;color:var(--ink);line-height:1.5}
+.choose-option{min-height:44px;background:#f0edff;color:#4324b0}
+#results .decision-option+details summary{background:var(--accent);color:white;text-align:center;padding:12px;border-radius:10px;min-height:44px}
+#results .decision-option+details summary:hover{filter:brightness(.94)}
+#results .decision-option+details[open] summary{margin-bottom:8px}
+@media(max-width:540px){.decision-option button{width:100%;flex-basis:100%}}
 #tasks label{display:block;margin:10px 0}
 input[type=checkbox]{accent-color:var(--accent);margin-right:8px}
 label:has(:checked){text-decoration:line-through}

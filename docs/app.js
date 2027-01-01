@@ -83,16 +83,20 @@ function render(data){
         saveProject()
       }
       for(const choice of item.choices){
-        action(row,'“'+choice.quote+'”',()=>{
+        const option=element('div','',row)
+        option.className='decision-option'
+        option.setAttribute('role','group')
+        option.setAttribute('aria-label',choice.quote)
+        action(option,'“'+choice.quote+'”',()=>{
           input.focus()
           const start=input.value.indexOf(choice.quote)
           if(start>=0) input.setSelectionRange(start,start+choice.quote.length)
         }).className='quote'
-        const choose=action(row,'Use this decision',()=>{
+        const choose=action(option,'Use this decision',()=>{
           if(!confirm('Use this decision? '+choice.quote)) return
           decide(choice.quote,choice.excluded)
         })
-        choose.className='quote'
+        choose.className='choose-option'
         choose.setAttribute('aria-label','Use this decision: '+choice.quote)
       }
       if(item.combined){
