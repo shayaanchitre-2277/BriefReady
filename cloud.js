@@ -64,6 +64,7 @@
     if($('library').open) await list()
   }
   function reset(){
+    if(uid) changeWorkspace('')
     clearTimeout(timer)
     clearTimeout(debounce)
     dirty.clear()
@@ -163,6 +164,7 @@
       $('who').textContent='Signed in as '+result.email+' · This tab only'
       $('credentials').hidden=true
       $('account').hidden=false
+      changeWorkspace(uid)
       syncing=true
       for(const k of Object.keys(localStorage).filter(k=>k.startsWith(prefix))){
         const id=k.slice(prefix.length)
@@ -172,6 +174,7 @@
     })
   }
   $('logout').onclick=()=>run(async()=>{
+    if(dirty.size) await flush()
     reset()
     notice('Signed out. Local projects remain in this browser.')
   })
@@ -184,6 +187,7 @@
     for(const id of ids) queue(id)
     clearTimeout(debounce)
     await flush()
+    historyList()
   })
   $('cloud').hidden=false
 })()

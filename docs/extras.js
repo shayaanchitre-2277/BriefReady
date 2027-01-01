@@ -14,6 +14,23 @@ const hindiPrompts={
  Design:'डिज़ाइन के लिए कौन से उदाहरण पसंद हैं?',
  'Acceptance criteria':'काम को मंज़ूरी देने से पहले क्या जाँचना है?'
 }
+let began=0
+$('clockStart').onclick=()=>{
+ if(!$('baseline').value || !$('baseline').reportValidity())return $('baseline').focus()
+ began=performance.now()
+ $('baseline').disabled=true
+ $('clockStart').disabled=true
+ $('clockStop').disabled=false
+ $('elapsed').textContent='Timing in this tab. Return to Insights when finished.'
+ $('stats').close()
+}
+$('clockStop').onclick=()=>{
+ const seconds=Math.round((performance.now()-began)/1000)
+ const difference=Math.round(Number($('baseline').value)*60)-seconds
+ $('elapsed').textContent=seconds+'s measured · '+Math.abs(difference)+'s '+(difference>=0?'faster':'slower')+' than your entered baseline.'
+ $('clockStop').disabled=true
+ $('clockStart').disabled=$('baseline').disabled=false
+}
 function dashboard(){
  const records=Object.keys(localStorage).filter(k=>k.startsWith(prefix)).map(k=>readProject(k.slice(prefix.length))).filter(Boolean)
  const reviewed=records.filter(r=>r.items.length)

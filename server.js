@@ -130,6 +130,7 @@ async function accountDelay(req){
 }
 const server=http.createServer(async(req,res)=>{
   req.url=req.url.split('?')[0]
+  if(req.url==='/extras.js')res.setHeader('Cache-Control','no-cache')
   if(!publicDemo && req.url==='/room')return rooms(req,res)
   if(req.url==='/cloud-config'){
     const key=process.env.FIREBASE_WEB_API_KEY

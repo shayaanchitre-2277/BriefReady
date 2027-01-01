@@ -393,7 +393,15 @@ function rememberTab(tab){
     localStorage.setItem(currentKey,JSON.stringify({id:activeId,tab}))
   }catch{failure()}
 }
+let localOwner=''
+function changeWorkspace(user){
+  localOwner=user
+  loadProject(null)
+  historyList()
+}
 function readProject(id){
+  const owner=JSON.parse(localStorage.getItem('briefready:sync:'+id)||'null')?.uid
+  if(owner && owner!==localOwner)return null
   const project=JSON.parse(localStorage.getItem(prefix+id))
   if(!project || typeof project.text!=='string' || !Array.isArray(project.items)) return null
   return project
@@ -494,7 +502,7 @@ document.querySelector('main').addEventListener('input',saveProject)
 document.querySelector('main').addEventListener('change',saveProject)
 try{
   const last=JSON.parse(localStorage.getItem(currentKey))
-  if(last?.id) loadProject(readProject(last.id),last.tab)
+  if(last?.id && readProject(last.id)) loadProject(readProject(last.id),last.tab)
 }catch{failure()}
 
 function loadScript(src){

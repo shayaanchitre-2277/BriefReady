@@ -21,7 +21,10 @@
 <small role="status" id="changeStatus"></small>
 </dialog>
 <nav id="extras" aria-label="More tools"><button id="metrics">Insights</button> <button id="shareRoom" hidden>Live room</button> <button id="language">हिन्दी</button></nav>
-<dialog id="stats" aria-labelledby="statsHeading"><h2 id="statsHeading">This browser</h2><div id="numbers"></div><form method="dialog"><button>Close</button></form></dialog>
+<dialog id="stats" aria-labelledby="statsHeading"><h2 id="statsHeading">This browser</h2><div id="numbers"></div><h3>Compare your time</h3><p>Start before pasting a request. Stop when your brief is ready. Compare with your own manual time for the same task.</p>
+<label>Manual minutes <input id="baseline" type="number" step="any" min="0.01"></label>
+<button id="clockStart">Start timer</button> <button id="clockStop" disabled>Finish brief</button>
+<p id="elapsed" role="status"></p><form method="dialog"><button>Close</button></form></dialog>
 <dialog id="room" aria-labelledby="roomTitle"><h2 id="roomTitle">Live scope room</h2>
 <p>Anyone with the link can read and edit this request and comment. Use synthetic data. Rooms expire after 30 minutes or a server restart. Local decisions stay private.</p>
 <button id="hostRoom">Share current request</button>
@@ -58,4 +61,4 @@
 <div class="paper" aria-hidden="true"><div class="sheet"><b></b><hr><hr><hr><hr></div><i>✓</i></div>
 <h3>Your brief starts here</h3>Review a request to see confirmed scope,<br>missing details and questions for your client.</div></div></section></main>
 <footer><a href="notices.txt">Third-party licences and credits</a></footer>
-<script src="review.js?v=team8"></script><script src="export.js?v=team8"></script><script src="app.js?v=team8"></script><script src="extras.js?v=team8"></script></html>
+<script src="review.js?v=team9"></script><script src="export.js?v=team9"></script><script src="app.js?v=team9"></script><script src="extras.js?v=team9"></script></html>
