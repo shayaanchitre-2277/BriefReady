@@ -32,7 +32,7 @@ $('clockStop').onclick=()=>{
  $('clockStart').disabled=$('baseline').disabled=false
 }
 function dashboard(){
- const records=Object.keys(localStorage).filter(k=>k.startsWith(prefix)).map(k=>readProject(k.slice(prefix.length))).filter(Boolean)
+ const records=Object.keys(projectStore).filter(k=>k.startsWith(prefix)).map(k=>readProject(k.slice(prefix.length))).filter(Boolean)
  const reviewed=records.filter(r=>r.items.length)
  const all=reviewed.flatMap(r=>r.items)
  const box=$('numbers')
@@ -60,7 +60,17 @@ $('language').onclick=()=>{
  const button=$(id)
  if(button.firstChild?.nodeType===3)button.firstChild.nodeValue=(hi?hindi:en)+' '
  }
- if(items.length) outputs()
+ for(const [id,english,hindi] of [
+ ['libraryTitle','Project history','प्रोजेक्ट इतिहास'],['upload','Sync existing local projects','स्थानीय प्रोजेक्ट सिंक करें'],
+ ['logout','Sign out','साइन आउट'],['signup','Create account','खाता बनाएँ'],['refresh','Refresh / Retry sync','फिर से सिंक करें'],
+ ['createSpace','Create empty workspace','नई कार्यस्थली बनाएँ'],['openSpace','Open / refresh','खोलें / ताज़ा करें'],
+ ['addShared','Add current request','वर्तमान अनुरोध जोड़ें'],['tasksTab','Checklist','कार्य सूची'],
+ ['shareRoom','Live room','लाइव रूम'],['clockStart','Start timer','टाइमर शुरू करें'],['clockStop','Finish brief','ब्रीफ़ पूरा करें']
+ ]){
+  const el=$(id)
+  if(el && !el.children.length) el.textContent=hi?hindi:english
+ }
+ if(items.length) render(items)
 }
 ;(function setupRoom(){
  if(!$('ai') || $('ai').hidden)return

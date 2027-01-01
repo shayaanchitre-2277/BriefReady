@@ -27,3 +27,12 @@ GET /cloud-config provides the Firebase web key on configured Render deployments
 ## Business model hypothesis
 
 Keep the single-user workflow free. Test willingness to pay for retained team history, approval records and shared templates at INR 299 per workspace per month. Validate with freelancer interviews before building billing. This is a proposal only. No checkout, paid subscription or unlimited AI entitlement exists.
+
+## Persistent workspaces (optional, Render only)
+
+Publish firestore.rules in BriefReady before testing. The private users subtree is unchanged.
+Sign in, choose Projects > Team workspaces. Create a space and keep its ID. The owner enters the other person's exact authenticated UID and chooses viewer or editor. Share the workspace ID privately. After signing in the collaborator enters that ID and selects Open. Listing all spaces is forbidden. Refresh manually; access removal takes effect on subsequent requests and cannot remove copies already seen. Editors can rewrite the entire shared document, including comments, so grant edit access only to trusted people. Data is stored in a single bounded document per workspace. Revisions use Firestore updateTime preconditions. A merge handles distinct line edits; overlapping edits need review. Review a copy creates a new project. Automatic private backups and named shared workspaces are separate.
+
+Shared device mode is opt-in before sign-in. New account drafts stay in memory until synced. Refresh or token expiry can lose unsynced work. Existing guest data and old local copies remain on disk. Use an isolated browser profile for confidential information.
+
+For scheduled key selection supply GEMINI_NEXT_KEY and GEMINI_ROTATE_AT (ISO 8601 UTC) alongside GEMINI_API_KEY. Use only keys from the same unbilled project. A server restart or redeploy is required to load environment changes. No retries across keys, automatic key creation or revocation. After validation manually retire the old key and promote the replacement. Quota exhaustion should lead to local review.

@@ -15,10 +15,24 @@
 <form id="credentials">
 <label>Email <input id="email" type="email" autocomplete="username" required></label>
 <label>Password <input id="password" type="password" autocomplete="current-password" minlength="8" required></label>
+<label><input type="checkbox" id="sharedDevice"> Shared device · keep signed-in work only in memory until cloud sync. Unsynced edits are lost on refresh or session expiry. Existing browser drafts stay on this device.</label>
 <button>Sign in</button> <button id="signup">Create account</button>
 </form>
 <div id="account" hidden><p id="who"></p><button id="upload">Sync existing local projects</button>
-<button id="refresh">Refresh / Retry sync</button> <button id="logout">Sign out</button><div id="backups"></div></div>
+<button id="refresh">Refresh / Retry sync</button> <button id="logout">Sign out</button><details id="teamPanel"><summary>Team workspaces · Firebase</summary>
+<p>Share a workspace ID and grant a teammate access using their Firebase user ID. Keep your ID to reopen after signing in. Refresh manually for new edits. Members can read all saved requests and comments in the workspace. Only share approved data.</p>
+<p id="teamIdentity"></p>
+<label>Workspace ID <input id="spaceId" maxlength="36"></label>
+<button id="createSpace">Create empty workspace</button> <button id="openSpace">Open / refresh</button>
+<div id="spaceBody" hidden>
+<p id="roleInfo"></p><div id="manageSpace">
+<label>Member UID <input id="memberUid" maxlength="128"></label>
+<label>Access <select id="membership"><option>viewer</option><option>editor</option><option>remove</option></select></label>
+<button id="deleteSpace">Delete workspace</button> <button id="grant">Apply access</button><ul id="memberList"></ul>
+</div>
+<button id="addShared">Add current request</button><div id="spaceCards"></div>
+</div><p id="teamStatus" role="status"></p></details>
+<div id="backups"></div></div>
 <p id="cloudNotice" role="status"></p></section>
 <div id="recent"></div>
 </dialog>
@@ -72,4 +86,4 @@
 <div class="paper" aria-hidden="true"><div class="sheet"><b></b><hr><hr><hr><hr></div><i>✓</i></div>
 <h3>Your brief starts here</h3>Review a request to see confirmed scope,<br>missing details and questions for your client.</div></div></section></main>
 <footer><a href="notices.txt">Third-party licences and credits</a></footer>
-<script src="review.js"></script><script src="export.js"></script><script src="app.js"></script><script src="extras.js?v=team9"></script><script src="cloud.js"></script></html>
+<script src="review.js"></script><script src="export.js"></script><script src="app.js"></script><script src="extras.js?v=team9"></script><script src="team.js"></script><script src="cloud.js"></script></html>

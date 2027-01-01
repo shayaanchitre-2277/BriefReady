@@ -1,3 +1,8 @@
+const translations={
+ 'Deliverable':'डिलिवरेबल','Features':'सुविधाएँ','Deadline':'समय सीमा','Budget':'बजट','Content owner':'सामग्री की ज़िम्मेदारी','Design':'डिज़ाइन','Acceptance criteria':'स्वीकृति के मानदंड',
+ Confirmed:'पुष्टि हुई',Excluded:'दायरे से बाहर',Missing:'जानकारी बाकी',Unclear:'अस्पष्ट','In scope':'दायरे में','Out of scope':'दायरे से बाहर','To be confirmed':'पुष्टि बाकी'
+}
+function localLabel(value){return document.documentElement.lang==='hi'?translations[value]||value:value}
 const $ = id => document.getElementById(id)
 const input = $('request')
 const prompts = {
@@ -62,10 +67,10 @@ function render(data){
     const status = element('select','',row)
     status.setAttribute('aria-label',item.field+' status · '+context)
     for(const name of ['Confirmed','Unclear','Missing','Excluded']){
-      status.add(new Option(name,name,false,item.status===name))
+      status.add(new Option(localLabel(name),name,false,item.status===name))
     }
     row.setAttribute('aria-label',context)
-    element('b',item.field,row)
+    element('b',localLabel(item.field),row)
     if(item.choices){
       element('p','Conflicting instructions · Choose the current scope',row)
       for(const choice of item.choices){
@@ -148,6 +153,7 @@ tabs.forEach((tab,index)=>{
 })
 const pending = item=>['Missing','Unclear'].includes(item.status)
 function questionFor(item){
+  if(document.documentElement.lang==='hi' && item.choices) return 'इनमें से कौन सा निर्देश मानें? '+item.choices.map(c=>c.quote).join(' / ')
   if(document.documentElement.lang==='hi') return (item.choices?.map(c=>c.quote).join(' / ') || item.quote || '')+' '+(hindiPrompts[item.field] || 'कृपया इसकी पुष्टि करें।')
   return review.clarification(item) || prompts[item.field] || 'Could you clarify '+item.field+'?'
 }
@@ -214,14 +220,14 @@ function outputs(){
   updateTasks()
   const blockers=[...new Set(items.filter(i=>pending(i) && (i.choices || ['Deliverable','Features','Budget','Deadline'].includes(i.field))).map(i=>i.field))]
   $('estimate').hidden=!items.some(pending)
-  $('estimate').textContent=blockers.length?'Before estimating, clarify: '+blockers.join(', '):'Verify the remaining details before sharing an estimate.'
+  $('estimate').textContent=document.documentElement.lang==='hi'?(blockers.length?'अनुमान से पहले स्पष्ट करें: '+blockers.map(localLabel).join(', '):'अनुमान से पहले विवरण जाँचें।'):blockers.length?'Before estimating, clarify: '+blockers.join(', '):'Verify the remaining details before sharing an estimate.'
   const open=questions.children.length
   for(const [status,title] of [['Confirmed','In scope'],['Excluded','Out of scope'],['Pending','To be confirmed']]){
     const group=items.filter(i=>pending(i)?status==='Pending':i.status===status)
     if(!group.length) continue
-    element('h3',title,draft)
+    element('h3',localLabel(title),draft)
     for(const item of group){
-      const label=element('label',item.field,draft)
+      const label=element('label',localLabel(item.field),draft)
       if(item.resolution && item.quote) element('small','Original: '+item.quote+' · Client reply: '+item.resolution,label)
       if(pending(item)){
         action(label,'Answer question →',()=>{
@@ -378,6 +384,17 @@ function updateTasks(){
 }
 
 // One record per project keeps a keystroke from rewriting the entire library.
+// Shared-device sessions use a separate disposable store; legacy data is never migrated or cleared.
+let projectStore=localStorage
+function temporaryStore(){
+  const store=Object.create(null)
+  for(const [key,value] of Object.entries({
+    setItem(k,v){store[k]=String(v)},
+    getItem(k){return store[k]??null},
+    removeItem(k){delete store[k]}
+  }))Object.defineProperty(store,key,{value})
+  return store
+}
 const prefix='briefready:project:1:'
 const currentKey='briefready:current:1'
 const welcome=$('results').cloneNode(true)
@@ -390,7 +407,7 @@ function failure(){
 }
 function rememberTab(tab){
   try{
-    localStorage.setItem(currentKey,JSON.stringify({id:activeId,tab}))
+    projectStore.setItem(currentKey,JSON.stringify({id:activeId,tab}))
   }catch{failure()}
 }
 let localOwner=''
@@ -400,9 +417,9 @@ function changeWorkspace(user){
   historyList()
 }
 function readProject(id){
-  const owner=JSON.parse(localStorage.getItem('briefready:sync:'+id)||'null')?.uid
+  const owner=JSON.parse(projectStore.getItem('briefready:sync:'+id)||'null')?.uid
   if(owner && owner!==localOwner)return null
-  const project=JSON.parse(localStorage.getItem(prefix+id))
+  const project=JSON.parse(projectStore.getItem(prefix+id))
   if(!project || typeof project.text!=='string' || !Array.isArray(project.items)) return null
   return project
 }
@@ -414,7 +431,7 @@ function saveProject(){
   const tab=tabs.find(t=>t.getAttribute('aria-selected')==='true').id
   const project={id:activeId,title:$('title').value,text:input.value,items,tab,updated:Date.now()}
   try{
-    localStorage.setItem(prefix+activeId,JSON.stringify(project))
+    projectStore.setItem(prefix+activeId,JSON.stringify(project))
     window.dispatchEvent(new CustomEvent("brief-saved",{detail:activeId}))
     $('saved').classList.remove('warning')
     $('saved').textContent='Saved locally'
@@ -433,6 +450,7 @@ function loadProject(project,tab){
     activate(tabs.find(t=>t.id===(tab || project.tab)) || tabs[0])
   }else if(!input.value){
     $('results').replaceChildren(...welcome.cloneNode(true).childNodes)
+    for(const name of ['decisions','questions','tasks']) $(name).replaceChildren()
   }
   restoring=false
   $('saved').textContent=project?'Saved locally':'Local autosave'
@@ -450,7 +468,7 @@ function historyList(){
   list.replaceChildren()
   const projects=[]
   try{
-    for(const key of Object.keys(localStorage).filter(k=>k.startsWith(prefix))){
+    for(const key of Object.keys(projectStore).filter(k=>k.startsWith(prefix))){
       const project=readProject(key.slice(prefix.length))
       if(project) projects.push(project)
     }
@@ -484,7 +502,7 @@ function historyList(){
     const deleteButton=action(row,'Delete',()=>{
       if(!confirm('Permanently delete “'+name+'” from this browser?')) return
       try{
-        localStorage.removeItem(prefix+project.id)
+        projectStore.removeItem(prefix+project.id)
         if(activeId===project.id) loadProject(null)
         historyList()
       }catch{failure()}
@@ -501,7 +519,7 @@ $('clear').onclick=newProject
 document.querySelector('main').addEventListener('input',saveProject)
 document.querySelector('main').addEventListener('change',saveProject)
 try{
-  const last=JSON.parse(localStorage.getItem(currentKey))
+  const last=JSON.parse(projectStore.getItem(currentKey))
   if(last?.id && readProject(last.id)) loadProject(readProject(last.id),last.tab)
 }catch{failure()}
 

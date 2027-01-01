@@ -15,5 +15,26 @@ service cloud.firestore {
         && request.resource.data.payload.size() <= 900000;
       allow update: if false;
     }
+    match /workspaces/{workspace} {
+      function signed() { return request.auth != null; }
+      function owns() { return signed() && resource.data.owner == request.auth.uid; }
+      function member() {
+        return owns() || (signed() && resource.data.members.get(request.auth.uid, '') in ['viewer','editor']);
+      }
+      function valid() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['owner','members','body'])
+          && d.members is map && d.members.size() <= 12
+          && d.body is string && d.body.size() <= 90000;
+      }
+      allow get: if member();
+      allow list: if false;
+      allow create: if signed() && valid() && request.resource.data.owner == request.auth.uid
+        && request.resource.data.members.size() == 0;
+      allow update: if valid() && request.resource.data.owner == resource.data.owner
+        && (owns() || (signed() && resource.data.members.get(request.auth.uid, '') == 'editor'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['body'])));
+      allow delete: if owns();
+    }
   }
 }

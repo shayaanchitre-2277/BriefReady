@@ -4,6 +4,7 @@
   if(!config?.ok) return
   const {key}=await config.json()
   const database='https://firestore.googleapis.com/v1/projects/briefready-5be5b/databases/(default)/documents/users/'
+  let closeTeam=()=>{}
   let table=''
   const notice=message=>$('cloudNotice').textContent=message
   let token=''
@@ -11,7 +12,7 @@
   let timer, debounce, uid, busy=false, syncing=false
   const dirty=new Set()
   const link=id=>'briefready:sync:'+id
-  const binding=id=>JSON.parse(localStorage.getItem(link(id)) || 'null')
+  const binding=id=>JSON.parse(projectStore.getItem(link(id)) || 'null')
   const signal=msg=>{
     $('syncState').textContent=msg
     $('syncState').hidden=!token
@@ -26,7 +27,7 @@
     if(!id) return
     const record=binding(id)
     if(record && token && record.uid!==uid) return signal('Local only · linked to another account')
-    if(!record && token && syncing) localStorage.setItem(link(id),JSON.stringify({uid,group:crypto.randomUUID()}))
+    if(!record && token && syncing) projectStore.setItem(link(id),JSON.stringify({uid,group:crypto.randomUUID()}))
     if(binding(id)?.uid===uid && token){
       dirty.add(id)
       schedule()
@@ -56,7 +57,7 @@
         const path=table+'?documentId=sync_'+record.group+'_'+hash
         await request(path,'POST',{fields:{title:{stringValue:title},created:{integerValue:String(project.updated)},payload:{stringValue:payload}}})
         if(session!==token)return
-        localStorage.setItem(link(id),JSON.stringify({...record,hash}))
+        projectStore.setItem(link(id),JSON.stringify({...record,hash}))
       }
       if(readProject(id)?.updated===project.updated) dirty.delete(id)
     }
@@ -64,7 +65,10 @@
     if($('library').open) await list()
   }
   function reset(){
+    closeTeam()
+    projectStore=localStorage
     if(uid) changeWorkspace('')
+    $('upload').hidden=false
     clearTimeout(timer)
     clearTimeout(debounce)
     dirty.clear()
@@ -131,8 +135,8 @@
         if(!newProject()) return notice('Restore cancelled.')
         const id=crypto.randomUUID()
         const hash=row.id.startsWith('sync_')?row.id.split('_')[2]:null
-        localStorage.setItem(link(id),JSON.stringify({uid,group:older?crypto.randomUUID():group,hash}))
-        localStorage.setItem(prefix+id,JSON.stringify({...project,id}))
+        projectStore.setItem(link(id),JSON.stringify({uid,group:older?crypto.randomUUID():group,hash}))
+        projectStore.setItem(prefix+id,JSON.stringify({...project,id}))
         loadProject({...project,id})
         historyList()
         $('library').close()
@@ -159,14 +163,20 @@
       const result=await request(signup?'/signUp':'/signInWithPassword','POST',{email,password,returnSecureToken:true})
       uid=result.localId
       token=result.idToken
+      closeTeam=teamWorkspace(uid,request,database.split('/users/')[0]+'/workspaces')
       table=database+encodeURIComponent(result.localId)+'/backups'
       timer=setTimeout(()=>{reset();notice('Session ended. Sign in again.')},result.expiresIn*1000)
       $('who').textContent='Signed in as '+result.email+' · This tab only'
       $('credentials').hidden=true
       $('account').hidden=false
+      if($('sharedDevice').checked){
+        projectStore=temporaryStore()
+        $('upload').hidden=true
+      }
       changeWorkspace(uid)
+      if(projectStore!==localStorage)$('who').textContent+=' · Temporary local session. Wait for Firebase sync before leaving.'
       syncing=true
-      for(const k of Object.keys(localStorage).filter(k=>k.startsWith(prefix))){
+      for(const k of Object.keys(projectStore).filter(k=>k.startsWith(prefix))){
         const id=k.slice(prefix.length)
         if(binding(id)?.uid===uid) queue(id)
       }
@@ -175,13 +185,15 @@
   }
   $('logout').onclick=()=>run(async()=>{
     if(dirty.size) await flush()
+    const temporary=projectStore!==localStorage
     reset()
+    if(temporary)return notice('Temporary projects cleared from this tab. Cloud backups remain.')
     notice('Signed out. Local projects remain in this browser.')
   })
   $('history').addEventListener('click',()=>{if(token && !busy) run(dirty.size?flush:list)})
   $('refresh').onclick=()=>run(dirty.size?flush:list)
   $('upload').onclick=()=>run(async()=>{
-    const ids=Object.keys(localStorage).filter(k=>k.startsWith(prefix)).map(k=>k.slice(prefix.length)).filter(id=>!binding(id) && readProject(id))
+    const ids=Object.keys(projectStore).filter(k=>k.startsWith(prefix)).map(k=>k.slice(prefix.length)).filter(id=>!binding(id) && readProject(id))
     if(!ids.length)return notice('No unlinked local projects.')
     if(!confirm('Upload all '+ids.length+' unlinked local projects, including client text and drafts, to '+$('who').textContent+'? Only continue if all are yours.')) return notice('Cancelled.')
     for(const id of ids) queue(id)
