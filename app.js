@@ -70,9 +70,18 @@ function render(data){
       status.add(new Option(localLabel(name),name,false,item.status===name))
     }
     row.setAttribute('aria-label',context)
-    element('b',localLabel(item.field),row)
+    element('b',item.title || localLabel(item.field),row)
     if(item.choices){
-      element('p','Conflicting instructions · Choose the current scope',row)
+      element('p',item.question || 'Which instruction should we follow?',row)
+      function decide(value,excluded=false){
+        item.resolution=value
+        item.answer=''
+        item.value=edit.value=value
+        item.status=status.value=excluded?'Excluded':'Confirmed'
+        item.done=false
+        sync()
+        saveProject()
+      }
       for(const choice of item.choices){
         action(row,'“'+choice.quote+'”',()=>{
           input.focus()
@@ -81,16 +90,25 @@ function render(data){
         }).className='quote'
         const choose=action(row,'Use this decision',()=>{
           if(!confirm('Use this decision? '+choice.quote)) return
-          item.resolution=''
-      item.answer=''
-          item.value=edit.value=choice.quote
-          item.status=status.value=choice.excluded?'Excluded':'Confirmed'
-          item.done=false
-          sync()
-          saveProject()
+          decide(choice.quote,choice.excluded)
         })
         choose.className='quote'
         choose.setAttribute('aria-label','Use this decision: '+choice.quote)
+      }
+      if(item.combined){
+        const panel=element('details','',row)
+        element('summary','Combine both options',panel)
+        const draft=element('textarea','',panel)
+        draft.rows=4
+        draft.setAttribute('aria-label','Proposed agreement for '+item.title)
+        draft.value=item.combined
+        const apply=action(panel,'Confirm combined decision',()=>{
+          if(!draft.value.trim()) return
+          decide(draft.value.trim())
+          panel.open=false
+          edit.focus()
+        })
+        draft.oninput=()=>apply.disabled=!draft.value.trim()
       }
     }
     if(item.quote){

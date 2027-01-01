@@ -52,7 +52,7 @@ function review(text) {
     const matches=findings.filter(i=>i.field==='Features' && i.status==='Confirmed' && pattern.test(i.quote))
     if(matches.some(i=>i.excluded) && matches.some(i=>!i.excluded)){
       for(const item of matches) findings.splice(findings.indexOf(item),1)
-      findings.push({field:'Features',status:'Unclear',choices:matches,
+      findings.push({field:'Features',status:'Unclear',choices:matches,title:feature==="login"?"Login at launch":"Menu at launch",
         question:'Should we include '+feature+' at launch or leave it out?'})
     }
   }
@@ -63,7 +63,9 @@ function resolvePayments(items){
   const approval=items.find(i=>i.field==='Features' && !i.excluded && i.status==='Confirmed' && /approv.*book|book.*approv/i.test(i.quote))
   if(instant && approval && instant!==approval){
     items=items.filter(i=>i!==instant && i!==approval)
-    items.unshift({field:'Features',status:'Unclear',choices:[instant,approval],question:'Should bookings be confirmed instantly or only after staff approval?'})
+    items.unshift({field:'Features',status:'Unclear',choices:[instant,approval],title:'Booking approval',
+      question:'Should customers receive an instant acknowledgment and final confirmation after approval, or is the booking final immediately?',
+      combined:'Acknowledge the booking request instantly. Confirm the reservation only after manager approval.'})
   }
   // A correction without a milestone refers to the last named milestone.
   const groups=new Map()
@@ -85,13 +87,19 @@ function resolvePayments(items){
     const dates=choices.map(i=>i.quote.match(/\d{1,2}\s+[a-z]+\s*\d{0,4}|\d{4}-\d\d-\d\d/i)?.[0]?.trim().toLowerCase())
     if(choices.length<2 || (!key.startsWith('Budget') && dates.every(Boolean) && new Set(dates).size===1)) continue
     items=items.filter(i=>!choices.includes(i))
-    items.unshift({field:choices[0].field,status:'Unclear',choices,question:key.startsWith('Budget')?'Which budget should we use?':'Which date should we use for '+key+'?'})
+    items.unshift({field:choices[0].field,status:'Unclear',choices,title:key.startsWith('Budget')?key+' amount':'Deadline for '+key,question:key.startsWith('Budget')?'Which budget should we use?':'Which date should we use for '+key+'?'})
   }
   const payments = items.filter(i=>i.field==='Features' && /\b(upi|payments?|checkout)\b/i.test(i.quote) && ['Confirmed','Excluded'].includes(i.status))
   if(!payments.some(i=>i.excluded) || !payments.some(i=>!i.excluded)) return items
+  const deposit=payments.find(i=>!i.excluded && /upi/i.test(i.quote) && /deposit/i.test(i.quote))
+  const exception=deposit && payments.length===2 && payments.some(i=>i.excluded && /online payments/i.test(i.quote) && !/upi|deposit/i.test(i.quote))
+  const amount=deposit?.quote.match(/₹[\d,]+/)?.[0]
+  const label=(amount?amount+' ':'')+'UPI deposit'
   return [...items.filter(i=>!payments.includes(i)),{
+    title:exception?'UPI deposit at launch':'Online payments at launch',
+    ...(exception && {combined:'At launch, accept only the '+label+' online. All other online payments are excluded.'}),
     field:'Features',status:'Unclear',choices:payments,
-    question:'Should we accept online payments at launch, or leave them out?'
+    question:exception?'Should the '+label+' be the only online payment allowed at launch?':'Should we accept online payments at launch, or leave them out?'
   }]
 }
 if (typeof module !== 'undefined') module.exports = review
